@@ -6,7 +6,7 @@ Three doors, one source of truth:
 2. **Server functions** `src/server/fns/*.ts` (`createServerFn`, for the React UI).
 3. **REST** `/api/v1/*` (route files in `src/routes/api/v1/**`) with the OpenAPI 3.1 document at `/openapi.json` (`src/server/openapi.ts`).
 
-All of it is server-only (`cloudflare:workers`). Money is integer US cents everywhere. Timestamps in views are ISO strings.
+All of it is server-only (`cloudflare:workers`). Money is integer paise (₹1 = 100) everywhere; the code still names those fields `...Cents`. Timestamps in views are ISO strings.
 
 ## Errors
 
@@ -44,7 +44,7 @@ The OAuth agent must call `upsertAgentClient(userId, clientId, clientName)` on c
 ## Service layer (`@/server/shop`)
 
 Catalogue (live availability = catalog stock minus sold):
-- `listProducts({ q?, category?, sort?, maxPrice? (cents), inStock?, limit?, offset? }) => { total, items: ProductSummary[] }`
+- `listProducts({ q?, category?, sort?, maxPrice? (paise), inStock?, limit?, offset? }) => { total, items: ProductSummary[] }`
 - `getProductDetail(slug) => ProductDetail` (variants have `available`, `inStock`; throws not_found)
 - `listCategories()`, `getAvailability(skus: string[]) => Map<sku, number>`
 
@@ -74,7 +74,7 @@ Wallet: `getWallet(userId, limit = 50) => { balance, topupMin, topupMax, transac
 Addresses / cards: `listAddresses(userId)`, `addAddress(userId, input)`, `deleteAddress`, `setDefaultAddress`, `listPaymentMethods(userId)`, `deletePaymentMethod`, `setDefaultPaymentMethod`.
 
 Agents and keys:
-- `listAgents(userId) => AgentView[]` (`id, kind: "api_key"|"oauth", clientId, name, perOrderLimit, monthlyLimit (cents|null), enabled, spentThisMonth, connectedAt, lastUsedAt`)
+- `listAgents(userId) => AgentView[]` (`id, kind: "api_key"|"oauth", clientId, name, perOrderLimit, monthlyLimit (paise|null), enabled, spentThisMonth, connectedAt, lastUsedAt`)
 - `upsertAgentClient(userId, clientId, clientName)`, `isAgentConnected(userId, clientId)`, `setAgentLimits(userId, agentId, { perOrderLimit?, monthlyLimit?, enabled? })`, `disconnectAgent(userId, agentId)`
 - `createApiKey(userId, name) => { id, name, prefix, scopes, ..., key }` (`key` = `pk_live_` + 32 chars, returned once), `listApiKeys`, `revokeApiKey`, `authenticateApiKey(bearer) => { user, actor } | null`
 
@@ -132,7 +132,7 @@ Server functions are same-origin only (the framework rejects cross-site calls).
 Public: `GET /products`, `GET /products/{slug}`, `GET /categories`. Cart and quote work for guests (cookie) and users. Everything else needs `Authorization: Bearer pk_live_...` or the session cookie. The full machine-readable description is at `/openapi.json`.
 
 ```
-GET    /api/v1/products?q&category&sort&max_price(cents)&in_stock&limit&offset
+GET    /api/v1/products?q&category&sort&max_price_paise&in_stock&limit&offset
 GET    /api/v1/products/{slug}
 GET    /api/v1/categories
 GET    /api/v1/cart                      DELETE /api/v1/cart
@@ -157,7 +157,7 @@ GET|POST /api/v1/api-keys                DELETE /api/v1/api-keys/{id}   (session
 GET    /api/v1/agents                    PATCH|DELETE /api/v1/agents/{id}  (session only)
 ```
 
-Notes: `max_price` is in cents. 201 for creates (`cart/items`, `checkout`, `refund-request`, `wallet/topup`, `addresses`, `api-keys`, `auth/signup`).
+Notes: `max_price_paise` is in paise. 201 for creates (`cart/items`, `checkout`, `refund-request`, `wallet/topup`, `addresses`, `api-keys`, `auth/signup`).
 
 ## Data
 

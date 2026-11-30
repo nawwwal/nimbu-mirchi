@@ -58,7 +58,7 @@ export function Header() {
         </button>
 
         <Link to="/" className="font-display text-2xl tracking-tight whitespace-nowrap" aria-label="Nimbu Mirchi home">
-          Pebble <span className="text-clay">&amp;</span> Co.
+          Nimbu <span className="text-clay">&amp;</span> Mirchi
         </Link>
 
         <nav aria-label="Shop" className="ml-10 hidden items-center gap-1 lg:flex">

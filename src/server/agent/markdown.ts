@@ -54,7 +54,7 @@ export function hasMarkdownTwin(path: string) {
   )
 }
 
-/** `/p/pebble-mug.md` -> `/p/pebble-mug`; `/index.md` -> `/`. Null when there is no suffix. */
+/** `/p/nimbu-mirchi-door-charm.md` -> `/p/nimbu-mirchi-door-charm`; `/index.md` -> `/`. Null when there is no suffix. */
 export function stripMarkdownSuffix(pathname: string) {
   if (!pathname.endsWith(".md")) return null
   const p = pathname.slice(0, -3)

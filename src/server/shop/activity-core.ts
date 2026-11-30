@@ -264,9 +264,9 @@ export function failureReason(err: { code?: string; message?: string } | null | 
   const message = (err?.message ?? "").trim()
   switch (err?.code) {
     case "limit_exceeded": {
-      const per = /over the (\$[\d,]+(?:\.\d\d)?) per-order limit/i.exec(message)
+      const per = /over the (₹[\d,]+(?:\.\d\d)?) per-order limit/i.exec(message)
       if (per) return `over the ${per[1]} per-order limit`
-      const mon = /over its (\$[\d,]+(?:\.\d\d)?) monthly limit/i.exec(message)
+      const mon = /over its (₹[\d,]+(?:\.\d\d)?) monthly limit/i.exec(message)
       if (mon) return `over the ${mon[1]} monthly limit`
       break
     }

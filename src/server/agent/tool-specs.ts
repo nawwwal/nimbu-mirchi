@@ -44,7 +44,7 @@ export const searchProducts = spec({
   name: "search_products",
   title: "Search products",
   description:
-    "Search the Nimbu Mirchi catalogue of Indian homeware: brass, terracotta, block-print cotton, wood and lighting. Filter by free text, category, maximum price (paise) and availability; sort by featured, price, rating or newest. Returns slug, name, tagline, starting price in cents, rating and stock status for each match. Use get_product with a slug to see variants and SKUs before adding anything to the bag.",
+    "Search the Nimbu Mirchi catalogue of Indian homeware: brass, terracotta, block-print cotton, wood and lighting. Filter by free text, category, maximum price (paise) and availability; sort by featured, price, rating or newest. Returns slug, name, tagline, starting price in paise, rating and stock status for each match. Use get_product with a slug to see variants and SKUs before adding anything to the bag.",
   auth: "public",
   readOnly: true,
   input: z.object({
@@ -65,7 +65,7 @@ export const getProduct = spec({
     "Full details for one product: description, materials and dimensions, care, every variant with its SKU, price and units available, and recent customer reviews. You need a variant SKU from here to add an item to the bag.",
   auth: "public",
   readOnly: true,
-  input: z.object({ slug: z.string().min(1).max(120).describe("Product slug, e.g. 'pebble-mug' (the part after /p/ in the product URL).") }),
+  input: z.object({ slug: z.string().min(1).max(120).describe("Product slug, e.g. 'nimbu-mirchi-door-charm' (the part after /p/ in the product URL).") }),
 })
 
 export const listCategories = spec({

@@ -29,7 +29,7 @@ function page(title: string, body: string, status = 200, extraHeaders?: Headers)
   headers.set("referrer-policy", "same-origin")
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#f7f4ef"><title>${esc(title)} · Nimbu Mirchi</title><link rel="stylesheet" href="${esc(appCss)}"><link rel="icon" href="/favicon.ico"></head><body>
-<header class="border-b border-line"><div class="mx-auto flex h-16 max-w-[1280px] items-center px-5 sm:px-8"><a href="/" class="font-display text-2xl tracking-tight whitespace-nowrap">Pebble <span class="text-clay">&amp;</span> Co.</a></div></header>
+<header class="border-b border-line"><div class="mx-auto flex h-16 max-w-[1280px] items-center px-5 sm:px-8"><a href="/" class="font-display text-2xl tracking-tight whitespace-nowrap">Nimbu <span class="text-clay">&amp;</span> Mirchi</a></div></header>
 <main class="mx-auto w-full max-w-xl px-5 py-12 sm:py-16">${body}</main></body></html>`,
     { status, headers }
   )

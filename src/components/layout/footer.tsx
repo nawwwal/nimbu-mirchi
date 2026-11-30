@@ -25,7 +25,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div>
             <p className="font-display text-3xl">
-              Pebble <span className="text-clay">&amp;</span> Co.
+              Nimbu <span className="text-clay">&amp;</span> Mirchi
             </p>
             <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-ink-2">
               Indian homeware with a sense of humour. Notes on new pieces, restocks and festival drops, once or twice a month.

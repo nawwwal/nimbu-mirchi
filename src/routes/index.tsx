@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { ArrowRightIcon, DropIcon, LeafIcon, TreeIcon } from "@phosphor-icons/react"
+import { ArrowRightIcon, CoinsIcon, FlowerLotusIcon, TreeIcon } from "@phosphor-icons/react"
 import { categories, products } from "@/data/catalog"
 import { Container, SectionHeading } from "@/components/ui/container"
 import { buttonClass } from "@/components/ui/button"
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
       description:
-        "Stoneware, linen, oak and glass for the everyday. Considered homeware from Nimbu Mirchi, with free shipping over $120.",
+        "Kansa, terracotta, block-print cotton and brass for the everyday. Indian homeware with a sense of humour, free shipping over ₹1,499.",
       image: "/images/hero/home.webp",
     }),
   loader: () => {
@@ -37,19 +37,19 @@ export const Route = createFileRoute("/")({
 
 const materials = [
   {
-    icon: DropIcon,
-    name: "Stoneware",
-    body: "Thrown and glazed by a family-run pottery near Porto, then fired twice at 1,240°C. The reactive glazes pool and break differently on every piece.",
+    icon: CoinsIcon,
+    name: "Kansa & brass",
+    body: "Bell metal cast and hand-beaten by thatheras in Odisha and Moradabad. It dulls if you ignore it and comes back with lemon and salt. Very on brand.",
   },
   {
-    icon: LeafIcon,
-    name: "Washed linen",
-    body: "European flax, woven in Lithuania and stone-washed until it's soft from the first night. It gets better each time it goes through the machine.",
+    icon: FlowerLotusIcon,
+    name: "Block-print cotton",
+    body: "Printed by hand with carved wooden blocks in Bagru and Sanganer, using indigo, madder and iron-rust dyes. Each wash makes it softer and a bit more yours.",
   },
   {
     icon: TreeIcon,
-    name: "Solid oak",
-    body: "FSC-certified oak, finished with food-safe oil rather than lacquer, so boards and stands can be sanded back and re-oiled for decades.",
+    name: "Sheesham & cane",
+    body: "Sheesham from Saharanpur and cane from Assam, finished with oil instead of lacquer, so a scratch is a memory, not a disaster.",
   },
 ]
 
@@ -63,7 +63,7 @@ function Home() {
           <div className="relative aspect-[4/3] md:aspect-[16/9]">
             <img
               src="/images/hero/home.webp"
-              alt="Stoneware mugs and a linen throw on an oak table in morning light"
+              alt="A kansa thali, a cobalt bowl and kulhads of chai on a sheesham table in morning light"
               width={1600}
               height={900}
               fetchPriority="high"
@@ -73,12 +73,12 @@ function Home() {
             <span className="img-outline absolute inset-0 rounded-3xl" aria-hidden />
           </div>
           <div className="px-6 py-9 sm:px-10 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[52%] md:flex-col md:justify-center md:p-14 lg:p-20">
-            <p className="rise-in text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">Autumn collection</p>
+            <p className="rise-in text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">The festive edit</p>
             <h1 className="rise-in font-display mt-4 text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-6xl" style={{ animationDelay: "80ms" }}>
-              Everyday things, made to be kept.
+              Good luck charms for the whole house.
             </h1>
             <p className="rise-in mt-5 max-w-md text-base leading-relaxed text-ink-2 sm:text-lg" style={{ animationDelay: "160ms" }}>
-              Stoneware, linen and oak for the table, the bed and the corner by the window. Free shipping over $120.
+              Kansa, terracotta and block-print cotton for the thali, the bed and the balcony. Free shipping over ₹1,499.
             </p>
             <div className="rise-in mt-8 flex flex-wrap gap-3" style={{ animationDelay: "240ms" }}>
               <Link to="/c/$category" params={{ category: "tableware" }} className={buttonClass({ size: "lg" })}>
@@ -132,14 +132,14 @@ function Home() {
       <section className="mt-20 bg-paper-2 sm:mt-28">
         <Container className="grid items-center gap-10 py-16 md:grid-cols-2 md:gap-16 md:py-24">
           <div className="overflow-hidden rounded-3xl">
-            <ImageBox src="/images/hero/story.webp" alt="A potter trimming the foot of a stoneware bowl" className="md:aspect-[5/4]" />
+            <ImageBox src="/images/hero/story.webp" alt="Terracotta pots and kulhads drying in a Khurja pottery courtyard" className="md:aspect-[5/4]" />
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">Since 2019</p>
-            <h2 className="font-display mt-3 text-3xl leading-tight sm:text-4xl">Small workshops. Slow batches. Nothing we wouldn&rsquo;t use ourselves.</h2>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">Since 2021</p>
+            <h2 className="font-display mt-3 text-3xl leading-tight sm:text-4xl">Small workshops. Slow batches. Nazar kept firmly away.</h2>
             <p className="mt-5 max-w-lg leading-relaxed text-ink-2">
-              Nimbu Mirchi began with a single mug and a potter in Portugal who wouldn&rsquo;t compromise on the glaze. We still work with the people who make
-              what we sell, visit every workshop each year, and only add a piece once it has lived in our own kitchens for a season.
+              Nimbu Mirchi began in Jaipur with two cousins, one Moradabad lota and a strong opinion about steel tumblers. We still buy straight from the
+              workshops that make what we sell, visit each one every year, and only add a piece once it has survived our own kitchens for a season.
             </p>
             <Link to="/about" className={buttonClass({ variant: "secondary", size: "lg", className: "mt-8" })}>
               Read our story <ArrowRightIcon size={16} />

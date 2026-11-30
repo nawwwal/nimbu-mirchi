@@ -34,7 +34,7 @@ describe("redaction", () => {
   it("masks secrets and card numbers hiding in free text", () => {
     expect(maskSecretsInText("key pk_live_AbCdEf123456 and whsec_QUJDREVGRw== ok")).toBe("key pk_live_… and whsec_… ok")
     expect(maskSecretsInText("Authorization: Bearer abcdefghijklmnop1234")).toContain("Bearer …")
-    expect(maskSecretsInText("card 4242424242424242 order PB-12345 phone 4155550123")).toBe("card •••• 4242 order PB-12345 phone 4155550123")
+    expect(maskSecretsInText("card 4242424242424242 order NM-12345 phone 4155550123")).toBe("card •••• 4242 order NM-12345 phone 4155550123")
   })
 
   it("truncates to 2 KB and keeps JSON valid", () => {
@@ -48,7 +48,7 @@ describe("redaction", () => {
 describe("REST routes", () => {
   it("maps routes to the operations the MCP tools share", () => {
     expect(matchApiRoute("GET", "/api/v1/products")).toMatchObject({ op: "search_products", action: "GET /api/v1/products" })
-    expect(matchApiRoute("GET", "/api/v1/products/pebble-mug")).toMatchObject({ op: "get_product", params: { slug: "pebble-mug" }, action: "GET /api/v1/products/{slug}" })
+    expect(matchApiRoute("GET", "/api/v1/products/nimbu-mirchi-door-charm")).toMatchObject({ op: "get_product", params: { slug: "nimbu-mirchi-door-charm" }, action: "GET /api/v1/products/{slug}" })
     expect(matchApiRoute("PATCH", "/api/v1/cart/items/SKU-1")).toMatchObject({ op: "update_cart_item", params: { sku: "SKU-1" } })
     expect(matchApiRoute("POST", "/api/v1/orders/PB-1/cancel")).toMatchObject({ op: "cancel_order", params: { order_number: "PB-1" } })
   })
@@ -62,13 +62,13 @@ describe("REST routes", () => {
 describe("summaries", () => {
   it("reads like a person wrote it", () => {
     expect(summarize("search_products", { input: { query: "linen" }, data: { total: 6 } })).toBe("Searched for “linen” · 6 results")
-    expect(summarize("checkout", { data: { number: "PB-12345", total: 4920, paidWith: "wallet" } })).toBe("Checked out PB-12345 · $49.20 from wallet")
-    expect(summarize("add_to_cart", { input: { sku: "S1", quantity: 2 }, data: { subtotal: 4800, lines: [{ sku: "S1", name: "Pebble Mug", options: { Colour: "Sage" } }] } })).toBe("Added 2 × Pebble Mug (Sage) to the bag · bag total $48.00")
+    expect(summarize("checkout", { data: { number: "NM-12345", total: 4920, paidWith: "wallet" } })).toBe("Checked out NM-12345 · ₹49.20 from wallet")
+    expect(summarize("add_to_cart", { input: { sku: "S1", quantity: 2 }, data: { subtotal: 4800, lines: [{ sku: "S1", name: "Kulhad Chai Set", options: { Size: "Large" } }] } })).toBe("Added 2 × Kulhad Chai Set (Large) to the bag · bag total ₹48")
   })
   it("explains failures", () => {
-    const limit = { code: "limit_exceeded", message: "This order ($120.00) is over the $100.00 per-order limit set for Claude." }
-    expect(summarize("checkout", { error: limit })).toBe("Tried to check out · over the $100.00 per-order limit")
-    expect(failureReason({ code: "limit_exceeded", message: "This order ($90.00) would take Claude over its $300.00 monthly limit ($250.00 already spent this month)." })).toBe("over the $300.00 monthly limit")
+    const limit = { code: "limit_exceeded", message: "This order (₹12,000) is over the ₹10,000 per-order limit set for Claude." }
+    expect(summarize("checkout", { error: limit })).toBe("Tried to check out · over the ₹10,000 per-order limit")
+    expect(failureReason({ code: "limit_exceeded", message: "This order (₹9,000) would take Claude over its ₹30,000 monthly limit (₹25,000 already spent this month)." })).toBe("over the ₹30,000 monthly limit")
     expect(failureReason({ code: "insufficient_funds", message: "..." })).toBe("the wallet balance is too low")
   })
 })

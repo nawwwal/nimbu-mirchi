@@ -15,7 +15,7 @@ export function llmsTxt(origin: string) {
 
 > Indian homeware with a sense of humour: brass, terracotta, block-print cotton, wood and lighting. ${categories.length} categories, ${products.length} products, prices in Indian rupees (GST included), free standard shipping over ${formatMoney(FREE_SHIPPING_THRESHOLD)}, 30-day returns. People and AI agents can both shop here.
 
-Every page has a Markdown version: send \`Accept: text/markdown\` or add \`.md\` to the URL (for example ${origin}/p/pebble-mug.md or ${origin}/index.md).
+Every page has a Markdown version: send \`Accept: text/markdown\` or add \`.md\` to the URL (for example ${origin}/p/nimbu-mirchi-door-charm.md or ${origin}/index.md).
 
 ## Shop as an agent
 

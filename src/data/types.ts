@@ -61,7 +61,7 @@ export interface Product {
   compareAtPrice?: number
   options: ProductOption[]
   variants: Variant[]
-  /** Path under /public, e.g. "/images/products/pebble-mug.webp" (4:3). */
+  /** Path under /public, e.g. "/images/products/nimbu-mirchi-door-charm.webp" (4:3). */
   image: string
   rating: number
   reviewCount: number

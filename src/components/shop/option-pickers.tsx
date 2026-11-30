@@ -7,7 +7,9 @@ const swatchColors: Record<string, string> = {
   grey: "#a3a09a", gray: "#a3a09a", charcoal: "#3b3a38", black: "#222120", clay: "#b5694a", terracotta: "#b5694a", rust: "#9c4f2f",
   blush: "#e3c2b6", pink: "#e0b8b0", green: "#5d7550", oak: "#b88a58", walnut: "#6b4a32", brass: "#b79349", ash: "#c9c3b8", fog: "#cfcfca",
   mist: "#c8d0d0", ink: "#26292e", mustard: "#c49a3a", ochre: "#bf8f3a", honey: "#c9993f", slate: "#5d6670", sky: "#a8c0d4", amber: "#b87a35",
-  red: "#a2402e", brown: "#6e4b34", tan: "#c3a57c", beige: "#d6c7ac", smoke: "#8e8b87", pebble: "#bdb5a8", glass: "#d5e0df", clear: "#dfe6e4",
+  red: "#a2402e", brown: "#6e4b34", tan: "#c3a57c", beige: "#d6c7ac", smoke: "#8e8b87", glass: "#d5e0df", clear: "#dfe6e4",
+  yellow: "#d9a521", turmeric: "#d9a521", marigold: "#e39b2d", cobalt: "#2f4f9a", madder: "#9b3a2e", peacock: "#1f6f78", copper: "#b06a3b",
+  steel: "#a9adb1", gold: "#c9a14a", silver: "#c4c6c8", teak: "#9a6b3f", polished: "#c9a54e", antique: "#8f7040", paisley: "#3f5f9a", lotus: "#e0a3b5",
 }
 
 export function swatchColor(name: string) {
