@@ -7,7 +7,7 @@ export function pageHead(opts: {
   type?: "website" | "product" | "article"
   jsonLd?: object
 }) {
-  const title = opts.title ? `${opts.title} · ${SITE}` : `${SITE} · Considered homeware`
+  const title = opts.title ? `${opts.title} · ${SITE}` : `${SITE} · Indian homeware with a sense of humour`
   return {
     meta: [
       { title },

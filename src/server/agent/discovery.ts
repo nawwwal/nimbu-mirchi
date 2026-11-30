@@ -116,6 +116,7 @@ Disallow: /account
 Disallow: /checkout
 Disallow: /cart
 Disallow: /oauth/
+Disallow: /visits
 
 # Agents: start at the index of machine-readable entry points.
 # llms.txt: ${origin}/llms.txt

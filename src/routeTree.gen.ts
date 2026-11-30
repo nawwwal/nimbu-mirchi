@@ -22,6 +22,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VisitsRouteImport } from './routes/visits'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountActivityRouteImport } from './routes/account.activity'
 import { Route as AccountAddressesRouteImport } from './routes/account.addresses'
@@ -136,6 +137,11 @@ const SignupRoute = SignupRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VisitsRoute = VisitsRouteImport.update({
+  id: '/visits',
+  path: '/visits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
@@ -407,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/shipping': typeof ShippingRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/visits': typeof VisitsRoute
   '/account/activity': typeof AccountActivityRoute
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/shipping': typeof ShippingRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/visits': typeof VisitsRoute
   '/account/activity': typeof AccountActivityRoute
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
@@ -537,6 +545,7 @@ export interface FileRoutesById {
   '/shipping': typeof ShippingRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/visits': typeof VisitsRoute
   '/account/activity': typeof AccountActivityRoute
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
@@ -604,6 +613,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/signup'
     | '/terms'
+    | '/visits'
     | '/account/activity'
     | '/account/addresses'
     | '/account/agents'
@@ -668,6 +678,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/signup'
     | '/terms'
+    | '/visits'
     | '/account/activity'
     | '/account/addresses'
     | '/account/agents'
@@ -733,6 +744,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/signup'
     | '/terms'
+    | '/visits'
     | '/account/activity'
     | '/account/addresses'
     | '/account/agents'
@@ -799,6 +811,7 @@ export interface RootRouteChildren {
   ShippingRoute: typeof ShippingRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  VisitsRoute: typeof VisitsRoute
   CCategoryRoute: typeof CCategoryRoute
   OrdersNumberRoute: typeof OrdersNumberRoute
   PSlugRoute: typeof PSlugRoute
@@ -933,6 +946,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/visits': {
+      id: '/visits'
+      path: '/visits'
+      fullPath: '/visits'
+      preLoaderRoute: typeof VisitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/': {
@@ -1329,6 +1349,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingRoute: ShippingRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  VisitsRoute: VisitsRoute,
   CCategoryRoute: CCategoryRoute,
   OrdersNumberRoute: OrdersNumberRoute,
   PSlugRoute: PSlugRoute,

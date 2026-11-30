@@ -372,3 +372,29 @@ export type Address = typeof addresses.$inferSelect
 export type PaymentMethod = typeof paymentMethods.$inferSelect
 export type Order = typeof orders.$inferSelect
 export type OrderItem = typeof orderItems.$inferSelect
+
+export const visitLog = sqliteTable(
+  "visit_log",
+  {
+    seq: int("seq").primaryKey({ autoIncrement: true }),
+    createdAt: ts("created_at"),
+    visitor: text("visitor").notNull(),
+    userId: text("user_id"),
+    channel: text("channel").notNull(),
+    method: text("method").notNull(),
+    path: text("path").notNull(),
+    detail: text("detail"),
+    status: int("status").notNull(),
+    durationMs: int("duration_ms"),
+    isAgent: int("is_agent", { mode: "boolean" }).notNull(),
+    agentId: text("agent_id"),
+    agentLabel: text("agent_label"),
+    agentConfidence: text("agent_confidence"),
+    userAgent: text("user_agent"),
+    country: text("country"),
+    referer: text("referer"),
+  },
+  (t) => [index("visit_log_visitor_idx").on(t.visitor, t.seq), index("visit_log_created_idx").on(t.createdAt)]
+)
+
+export type Visit = typeof visitLog.$inferSelect

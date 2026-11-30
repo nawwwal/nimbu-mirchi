@@ -11,6 +11,7 @@ import { handleAuthorize, SCOPE } from "@/server/agent/consent"
 import { discoveryResponse } from "@/server/agent/discovery"
 import { beginRestTap, finishRestTap, trackMarkdown } from "@/server/agent/activity"
 import { mcpHandler, publicMcpHandler } from "@/server/agent/mcp"
+import { finishVisit, startVisit } from "@/server/agent/visits"
 import { logActivity, runInScope } from "@/server/shop/activity"
 import {
   hasMarkdownTwin,
@@ -102,15 +103,23 @@ function providerFor(origin: string) {
 }
 
 export default {
-  fetch(request: Request, env: AppEnv, ctx: ExecutionContext) {
+  async fetch(request: Request, env: AppEnv, ctx: ExecutionContext) {
     const url = new URL(request.url)
-    if (url.pathname === "/mcp/public") return publicMcpHandler(request, env, ctx)
+    const visit = startVisit(request)
+    if (url.pathname === "/mcp/public") {
+      const res = await publicMcpHandler(request, env, ctx)
+      finishVisit(visit, request, res)
+      return res
+    }
     // Everything else runs with an activity scope: the request's channel, user agent and country for the account's activity log.
-    return runInScope(request, () => {
+    return runInScope(request, async () => {
       // RFC 9728 puts the metadata at /.well-known/oauth-protected-resource/mcp; some clients ask without the path.
-      if (url.pathname === "/.well-known/oauth-protected-resource")
-        return providerFor(url.origin).fetch(new Request(`${url.origin}/.well-known/oauth-protected-resource/mcp`, request), env, ctx)
-      return providerFor(url.origin).fetch(request, env, ctx)
+      const res =
+        url.pathname === "/.well-known/oauth-protected-resource"
+          ? await providerFor(url.origin).fetch(new Request(`${url.origin}/.well-known/oauth-protected-resource/mcp`, request), env, ctx)
+          : await providerFor(url.origin).fetch(request, env, ctx)
+      finishVisit(visit, request, res)
+      return res
     })
   },
 }
