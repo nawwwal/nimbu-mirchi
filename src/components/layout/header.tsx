@@ -11,9 +11,9 @@ const iconBtn =
 
 export function AnnouncementBar() {
   return (
-    <div className="bg-ink text-paper">
+    <div className="bg-nimbu text-ink">
       <Container className="flex h-9 items-center justify-center text-center text-[0.8125rem] tracking-wide">
-        <p>Free shipping on orders over ₹1,499 · Easy 30-day returns</p>
+        <p>Free shipping over ₹1,499 · 30-day returns</p>
       </Container>
     </div>
   )

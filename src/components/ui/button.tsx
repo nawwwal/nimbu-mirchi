@@ -5,7 +5,7 @@ export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost"
 export type ButtonSize = "sm" | "md" | "lg"
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-paper hover:bg-[#3a342c] disabled:bg-ink-3",
+  primary: "bg-ink text-paper hover:bg-[#21392d] disabled:bg-ink-3",
   accent: "bg-clay text-white hover:bg-clay-dark disabled:bg-ink-3",
   secondary:
     "bg-card text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-paper-2 disabled:text-ink-3",

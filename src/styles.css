@@ -37,28 +37,28 @@
   --font-display: "Katagami Serif", ui-serif, Georgia, serif;
   --font-mono: "Katagami Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Warm neutral palette */
-  --color-paper: #f7f4ef;
-  --color-paper-2: #efeae2;
-  --color-paper-3: #e6dfd3;
-  --color-card: #fbf9f5;
-  --color-ink: #231f1a;
-  --color-ink-2: #5c554b;
-  --color-ink-3: #8a8277;
-  --color-line: #ddd5c8;
-  --color-clay: #a65d3f;
-  --color-clay-dark: #8a4a2f;
-  --color-clay-soft: #f0ddd2;
-  --color-moss: #5d6b4a;
-  --color-moss-soft: #e3e7d8;
-  --color-danger: #a8402f;
-  --color-danger-soft: #f6e2dd;
+  --color-paper: #f4f5ee;
+  --color-paper-2: #e8ebdc;
+  --color-paper-3: #dbe0c9;
+  --color-card: #fbfcf7;
+  --color-ink: #12241c;
+  --color-ink-2: #45564c;
+  --color-ink-3: #5a695e;
+  --color-line: #d3d9c3;
+  --color-clay: #2b7a2f;
+  --color-clay-dark: #1e5a22;
+  --color-clay-soft: #f2eda0;
+  --color-moss: #1d6170;
+  --color-moss-soft: #d6eaec;
+  --color-nimbu: #ecdf4f;
+  --color-danger: #b3261e;
+  --color-danger-soft: #f9e0dc;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --shadow-card: 0 1px 2px rgb(35 31 26 / 0.04), 0 8px 24px -12px rgb(35 31 26 / 0.12);
-  --shadow-pop: 0 2px 4px rgb(35 31 26 / 0.05), 0 24px 48px -16px rgb(35 31 26 / 0.22);
+  --shadow-card: 0 1px 2px rgb(18 36 28 / 0.04), 0 8px 24px -12px rgb(18 36 28 / 0.12);
+  --shadow-pop: 0 2px 4px rgb(18 36 28 / 0.05), 0 24px 48px -16px rgb(18 36 28 / 0.22);
 }
 
 @layer base {

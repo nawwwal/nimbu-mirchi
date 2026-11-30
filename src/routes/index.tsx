@@ -15,7 +15,8 @@ export const Route = createFileRoute("/")({
       image: "/images/hero/home.webp",
     }),
   loader: () => {
-    const featured = products.filter((p) => p.featured).slice(0, 8)
+    const picked = products.filter((p) => p.featured)
+    const featured = [...picked, ...products.filter((p) => !p.featured && !p.isNew).sort((x, y) => y.rating - x.rating)].slice(0, 8)
     const arrivals = products.filter((p) => p.isNew).slice(0, 4)
     const quotes = products
       .flatMap((p) => p.reviews.filter((r) => r.rating === 5 && r.body.length > 60).map((r) => ({ ...r, product: p })))
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/")({
       .slice(0, 3)
       .map((q) => ({ id: q.id, author: q.author, title: q.title, body: q.body, productName: q.product.name, productSlug: q.product.slug }))
     return {
-      featured: featured.length ? featured : products.slice(0, 8),
+      featured,
       arrivals,
       testimonials,
     }
@@ -73,7 +74,6 @@ function Home() {
             <span className="img-outline absolute inset-0 rounded-3xl" aria-hidden />
           </div>
           <div className="px-6 py-9 sm:px-10 md:absolute md:inset-y-0 md:left-0 md:flex md:w-[52%] md:flex-col md:justify-center md:p-14 lg:p-20">
-            <p className="rise-in text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">The festive edit</p>
             <h1 className="rise-in font-display mt-4 text-[2.5rem] leading-[1.05] sm:text-5xl lg:text-6xl" style={{ animationDelay: "80ms" }}>
               Good luck charms for the whole house.
             </h1>
