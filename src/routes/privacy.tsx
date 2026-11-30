@@ -10,7 +10,7 @@ export const Route = createFileRoute("/privacy")({
       <ul>
         <li><strong>Account details:</strong> your name, email address and a hashed password. We never store your password itself.</li>
         <li><strong>Orders:</strong> items, delivery address, and totals, so we can fulfil and support your order.</li>
-        <li><strong>Payment:</strong> your card is handled by Mirchi Pay. We keep only the card brand, last four digits and expiry date, never the full number or security code.</li>
+        <li><strong>Payment:</strong> online payments are handled by Razorpay. We keep the Razorpay payment id and the method label Razorpay returns (for example a card network and last four digits, or a UPI id), never a full card number or security code.</li>
         <li><strong>Technical data:</strong> a session cookie to keep you signed in and your bag saved, and basic request logs for security and diagnosing errors.</li>
       </ul>
       <h2>How we use it</h2>

@@ -42,45 +42,56 @@ It gives agents every door a modern shop can offer:
 | REST | `/api/v1/*`, spec at `/openapi.json` | Session cookie or `Authorization: Bearer pk_live_…` (Account → Agents & API) |
 | Discovery | `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, `/.well-known/api-catalog`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/.well-known/mcp.json` | |
 
-## Razorpay Checkout (test mode)
+## Payments: Razorpay, test mode only
 
-Checkout shows a "UPI, cards & more" tab that opens Razorpay Checkout when the
-Worker has Razorpay **test** keys. Without them the tab is hidden and the shop
-falls back to Mirchi Pay and the wallet, so nothing breaks.
+Every rupee that moves goes through Razorpay in test mode. The store has no
+payment processor of its own and keeps no card list.
+
+| Job | Razorpay product | Where |
+| --- | --- | --- |
+| Pay for the bag | Orders API + Standard Checkout | `/checkout` |
+| Add funds to the wallet | Orders API + Standard Checkout | Account → Wallet |
+| Owner pays an agent's payment request | Orders API + Standard Checkout | `/pay/<id>` |
+| Cancel a paid order, or undo a payment the store couldn't use | Refunds API (normal speed) | server |
+
+Set the Worker's test keys (from the Razorpay Dashboard in Test Mode):
 
 ```bash
-cf workers secrets update RAZORPAY_KEY_ID --worker nimbu-mirchi --text rzp_test_xxxxxxxx
-cf workers secrets update RAZORPAY_KEY_SECRET --worker nimbu-mirchi --text xxxxxxxxxxxxxxxx
+cf workers secrets update RAZORPAY_KEY_ID --worker nimbu-mirchi --type secret_text --text rzp_test_xxxxxxxx
+cf workers secrets update RAZORPAY_KEY_SECRET --worker nimbu-mirchi --type secret_text --text xxxxxxxxxxxxxxxx
 ```
 
-Only keys starting with `rzp_test_` are accepted; live keys are ignored. The
-server creates a Razorpay order for the exact bag total, opens Checkout, then
-checks the payment signature (HMAC-SHA256), fetches the payment to confirm the
-order and amount, captures it if it is only authorised, and places the order.
-If placing the order fails after payment, the payment is refunded. Cancelling
-an order refunds it through Razorpay. Closing Checkout shows "Payment cancelled.
-Nothing was charged." and a failed payment shows Razorpay's own reason.
+Only keys starting with `rzp_test_` are accepted. Until both are set, the
+payment tabs say "Card and UPI payments are off: Razorpay test keys are not
+set." and the Pay buttons stay disabled. Nothing pretends to succeed. Test
+payment details are on Razorpay's own
+[test integration page](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps.md#2-test-integration).
+
+How a payment is checked, following Razorpay's
+[Standard Checkout best practices](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/best-practices.md):
+the server creates a Razorpay order for the exact amount, the browser opens
+Checkout with that `order_id`, and the server then verifies the signature
+(HMAC-SHA256 of `order_id|payment_id`), fetches the payment, checks the order
+and amount, captures it if it is only authorised, and records the payment id
+once so it can't be reused. Then it places the order or credits the wallet. If
+that fails after payment, the payment is refunded, and if the refund fails too
+the error names the payment id.
+
+Not built yet: webhooks (`payment.captured`, `payment.failed`, `order.paid`).
+If the browser closes after paying but before the store hears back, the money
+is taken and no order is placed. Razorpay refunds uncaptured payments on its
+own; a captured one needs a manual refund from the Dashboard.
+
+Payment requests use Checkout rather than Razorpay Payment Links: a Razorpay
+link must expire at least 15 minutes out and needs keys to exist, while store
+requests expire after 30 minutes, can be paid from the wallet, and must keep
+working for agents when no keys are set.
 
 Agents still pay only from the wallet, as in the original.
 
-## Payments (simulated)
-
-Card checkout runs through **Mirchi Pay**, an in-house fake processor that
-takes 3 to 4 seconds like a real one. Only these cards work; any future expiry
-and any 3-digit CVC:
-
-| Card | Result |
-| --- | --- |
-| `4242 4242 4242 4242` | Visa, succeeds |
-| `5555 5555 5555 4444` | Mastercard, succeeds |
-| `4000 0000 0000 0002` | "Your card was declined." |
-| `4000 0000 0000 9995` | "Your card has insufficient funds." |
-
-Every other number is declined. Only brand, last 4 and expiry are stored.
-
 ### Wallet: how agents buy without a human
 
-Each account has a wallet. The owner tops it up with a card, then connects an
+Each account has a wallet. The owner tops it up through Razorpay, then connects an
 agent — via OAuth on `/mcp` or with an API key — and can set a **per-order** and
 **monthly** spending limit for it (on the consent screen or in Account → Agents
 & API). Agents can only pay from the wallet, can't top it up, and every
@@ -95,7 +106,8 @@ When the wallet is short or an order is over an agent's limit, the agent can
 hand the purchase to the account owner. `create_payment_link` (MCP, WebMCP) or
 `POST /api/v1/payment-links` freezes the bag, address and shipping method into a
 link at `/pay/<id>`. The link expires after 30 minutes. The owner must be signed in to the same
-account, sees the agent's name and note, and pays by card or wallet or declines.
+account, sees the agent's name and note, and pays through Razorpay or from the
+wallet, or declines.
 Agent limits don't apply and the order doesn't count towards the agent's monthly
 spend. Pending requests show under Account → Orders and on the overview.
 An agent can cancel only its own links.
@@ -170,7 +182,7 @@ The page is not linked anywhere and is `noindex`; without the key it says the
 page isn't available.
 
 ```bash
-cf workers secrets update VISITS_KEY --worker nimbu-mirchi --text "$(openssl rand -hex 16)"
+cf workers secrets update VISITS_KEY --worker nimbu-mirchi --type secret_text --text "$(openssl rand -hex 16)"
 cf d1 query <database-id> --sql "select created_at, channel, path, detail, status, agent_label from visit_log order by seq desc limit 50"
 ```
 

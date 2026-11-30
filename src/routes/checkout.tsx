@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from "react"
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router"
-import { CreditCardIcon, LightningIcon, LockSimpleIcon, WalletIcon } from "@phosphor-icons/react"
+import { LightningIcon, LockSimpleIcon, WalletIcon } from "@phosphor-icons/react"
 import { getQuote, onlinePayments, placeOrder, startOnlinePayment } from "@/server/fns/checkout"
-import { listAddresses, listPaymentMethods } from "@/server/fns/account"
+import { listAddresses } from "@/server/fns/account"
 import { getWallet } from "@/server/fns/wallet"
 import { formatPrice } from "@/data/catalog"
 import { Container } from "@/components/ui/container"
@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/components/ui/cn"
 import { AddressForm, addressPayload, emptyAddress, validateAddress, type AddressDraft, countryName } from "@/components/commerce/address-form"
-import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { SummaryRow } from "@/components/commerce/order-summary"
 import { ChoiceCard, FormError, Panel, PanelTitle } from "@/components/commerce/panel"
-import { emptyCard, errMsg, optionsLabel, parseCard, type CardErrors } from "@/components/commerce/format"
+import { errMsg, optionsLabel } from "@/components/commerce/format"
+import { PaymentCancelled, loadRazorpay, openRazorpay } from "@/components/commerce/razorpay"
 import { useViewer } from "@/components/layout/viewer"
 import { pageHead } from "@/components/seo"
 
@@ -23,54 +23,23 @@ export const Route = createFileRoute("/checkout")({
     return { user: context.viewer.user }
   },
   loader: async () => {
-    const [quote, addresses, cards, wallet, online] = await Promise.all([getQuote({ data: {} }), listAddresses(), listPaymentMethods(), getWallet(), onlinePayments()])
+    const [quote, addresses, wallet, online] = await Promise.all([getQuote({ data: {} }), listAddresses(), getWallet(), onlinePayments()])
     if (quote.lines.length === 0) throw redirect({ to: "/cart" })
-    return { quote, addresses, cards, walletBalance: wallet.balance, onlineEnabled: online.enabled }
+    return { quote, addresses, walletBalance: wallet.balance, online }
   },
   head: () => pageHead({ title: "Checkout", description: "Enter your delivery and payment details to complete your order." }),
   component: Checkout,
 })
 
 type ShippingId = "standard" | "express"
-type PayTab = "online" | "card" | "wallet"
-
-interface RazorpayResponse {
-  razorpay_order_id: string
-  razorpay_payment_id: string
-  razorpay_signature: string
-}
-interface RazorpayInstance {
-  open: () => void
-  on: (event: "payment.failed", cb: (r: { error: { description?: string } }) => void) => void
-}
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance
-  }
-}
-
-let razorpayScript: Promise<void> | null = null
-function loadRazorpay() {
-  razorpayScript ??= new Promise<void>((resolve, reject) => {
-    const script = document.createElement("script")
-    script.src = "https://checkout.razorpay.com/v1/checkout.js"
-    script.onload = () => resolve()
-    script.onerror = () => {
-      razorpayScript = null
-      script.remove()
-      reject(new Error("We couldn't open the payment window. Check your connection and try again."))
-    }
-    document.head.appendChild(script)
-  })
-  return razorpayScript
-}
+type PayTab = "online" | "wallet"
 
 function eta(id: ShippingId) {
   return id === "express" ? "Arrives in 1 to 2 working days" : "Arrives in 4 to 6 working days"
 }
 
 function Checkout() {
-  const { quote, addresses, cards, walletBalance, onlineEnabled } = Route.useLoaderData()
+  const { quote, addresses, walletBalance, online } = Route.useLoaderData()
   const { user } = Route.useRouteContext()
   const router = useRouter()
   const { refresh } = useViewer()
@@ -81,18 +50,15 @@ function Checkout() {
   const [addrErrors, setAddrErrors] = useState<ReturnType<typeof validateAddress>>({})
   const [saveAddr, setSaveAddr] = useState(true)
   const [shipping, setShipping] = useState<ShippingId>("standard")
-  const primaryTab: PayTab = onlineEnabled ? "online" : "card"
-  const [chosenTab, setTab] = useState<PayTab>(primaryTab)
-  const [cardChoice, setCardChoice] = useState<string>(cards[0]?.id ?? "new")
-  const [card, setCard] = useState(emptyCard)
-  const [cardErrors, setCardErrors] = useState<CardErrors>({})
+  const [chosenTab, setTab] = useState<PayTab>("online")
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
 
   const option = quote.shippingOptions.find((o) => o.id === shipping) ?? quote.shippingOptions[0]
   const total = option.total
   const walletOk = walletBalance >= total
-  const tab: PayTab = chosenTab === "wallet" && !walletOk ? primaryTab : chosenTab
+  const tab: PayTab = chosenTab === "wallet" && !walletOk ? "online" : chosenTab
+  const canPay = tab === "wallet" || online.enabled
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -110,43 +76,22 @@ function Checkout() {
       address = { addressId: addrChoice }
     }
 
-    if (tab === "online") {
-      if (hasErr) {
-        requestAnimationFrame(() => document.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center", behavior: "smooth" }))
-        return
-      }
-      await payOnline(address)
-      return
-    }
-
-    let payment: { type: "wallet" } | { type: "card"; paymentMethodId: string } | { type: "card"; card: NonNullable<ReturnType<typeof parseCard> & { ok: true }>["card"] } = { type: "wallet" }
-    if (tab === "card") {
-      if (cardChoice !== "new") payment = { type: "card", paymentMethodId: cardChoice }
-      else {
-        const parsed = parseCard(card)
-        if (!parsed.ok) {
-          setCardErrors(parsed.errors)
-          hasErr = true
-        } else {
-          setCardErrors({})
-          payment = { type: "card", card: parsed.card }
-        }
-      }
-    }
     if (hasErr) {
       requestAnimationFrame(() => document.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center", behavior: "smooth" }))
+      return
+    }
+    if (tab === "online") {
+      await payOnline(address)
       return
     }
 
     setPending(true)
     try {
-      const order = await placeOrder({ data: { address, shippingMethod: shipping, payment } })
+      const order = await placeOrder({ data: { address, shippingMethod: shipping, payment: { type: "wallet" } } })
       void refresh()
       await router.navigate({ to: "/orders/$number", params: { number: order.number }, search: { placed: 1 } })
     } catch (err) {
-      setError(errMsg(err, "We couldn't complete your payment. Please try again."))
-      setPending(false)
-      requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }))
+      failPayment(errMsg(err, "We couldn't complete your payment. Please try again."))
     }
   }
 
@@ -165,41 +110,20 @@ function Checkout() {
       failPayment(errMsg(err, "We couldn't start the payment. Please try again."))
       return
     }
-    if (!window.Razorpay) {
-      failPayment("We couldn't open the payment window. Check your connection and try again.")
+    let razorpay: Awaited<ReturnType<typeof openRazorpay>>
+    try {
+      razorpay = await openRazorpay(started, `${quote.itemCount} ${quote.itemCount === 1 ? "item" : "items"}`, setError)
+    } catch (err) {
+      failPayment(err instanceof PaymentCancelled ? err.message : errMsg(err, "We couldn't open the payment window. Please try again."))
       return
     }
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--color-clay").trim()
-    const rzp = new window.Razorpay({
-      key: started.keyId,
-      order_id: started.orderId,
-      amount: started.amount,
-      currency: started.currency,
-      name: "Nimbu Mirchi",
-      description: `${quote.itemCount} ${quote.itemCount === 1 ? "item" : "items"}`,
-      prefill: { name: started.name, email: started.email },
-      theme: { color: accent || undefined },
-      modal: {
-        ondismiss: () => failPayment("Payment cancelled. Nothing was charged."),
-      },
-      handler: async (res: RazorpayResponse) => {
-        try {
-          const order = await placeOrder({
-            data: {
-              address,
-              shippingMethod: shipping,
-              payment: { type: "razorpay", razorpay: { orderId: res.razorpay_order_id, paymentId: res.razorpay_payment_id, signature: res.razorpay_signature } },
-            },
-          })
-          void refresh()
-          await router.navigate({ to: "/orders/$number", params: { number: order.number }, search: { placed: 1 } })
-        } catch (err) {
-          failPayment(errMsg(err, "Your payment went through but we couldn't place the order. It will be refunded automatically."))
-        }
-      },
-    })
-    rzp.on("payment.failed", (r) => setError(r.error.description || "The payment failed. Try another method."))
-    rzp.open()
+    try {
+      const order = await placeOrder({ data: { address, shippingMethod: shipping, payment: { type: "razorpay", razorpay } } })
+      void refresh()
+      await router.navigate({ to: "/orders/$number", params: { number: order.number }, search: { placed: 1 } })
+    } catch (err) {
+      failPayment(errMsg(err, "Your payment went through but we couldn't place the order. It will be refunded automatically."))
+    }
   }
 
   return (
@@ -274,7 +198,7 @@ function Checkout() {
               <div role="tablist" aria-label="Payment method" className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-paper-2 p-1">
                 {(
                   [
-                    onlineEnabled ? (["online", "UPI, cards & more", LightningIcon] as const) : (["card", "Card", CreditCardIcon] as const),
+                    ["online", "UPI, cards & more", LightningIcon] as const,
                     ["wallet", "Wallet", WalletIcon] as const,
                   ]
                 ).map(([id, label, Icon]) => (
@@ -297,30 +221,17 @@ function Checkout() {
               </div>
 
               {tab === "online" ? (
-                <div role="tabpanel" className="rounded-2xl bg-paper-2 p-5">
-                  <p className="text-[0.9375rem] font-medium">Pay with UPI, cards, netbanking or wallets</p>
-                  <p className="mt-1 text-sm text-ink-2">A secure Razorpay window opens when you pay. You come straight back here once it&rsquo;s done.</p>
-                </div>
-              ) : tab === "card" ? (
-                <div role="tabpanel">
-                  <MirchiPayHeader className="mb-4" />
-                  {cards.length > 0 ? (
-                    <div className="mb-4 grid gap-3">
-                      {cards.map((c) => (
-                        <ChoiceCard key={c.id} name="card" checked={cardChoice === c.id} onChange={() => setCardChoice(c.id)}>
-                          <span className="flex items-baseline justify-between gap-3">
-                            <span className="text-[0.9375rem] font-medium">{c.brand} ending {c.last4}</span>
-                            <span className="text-sm tabular-nums text-ink-2">Expires {String(c.expMonth).padStart(2, "0")}/{String(c.expYear).slice(-2)}</span>
-                          </span>
-                        </ChoiceCard>
-                      ))}
-                      <ChoiceCard name="card" checked={cardChoice === "new"} onChange={() => setCardChoice("new")}>
-                        <span className="text-[0.9375rem] font-medium">Use a new card</span>
-                      </ChoiceCard>
-                    </div>
-                  ) : null}
-                  {cardChoice === "new" ? <CardForm value={card} onChange={setCard} errors={cardErrors} idPrefix="pay" /> : null}
-                </div>
+                online.enabled ? (
+                  <div role="tabpanel" className="rounded-2xl bg-paper-2 p-5">
+                    <p className="text-[0.9375rem] font-medium">Pay with UPI, cards, netbanking or wallets</p>
+                    <p className="mt-1 text-sm text-ink-2">A secure Razorpay window opens when you pay. You come straight back here once it&rsquo;s done.</p>
+                  </div>
+                ) : (
+                  <div role="tabpanel" className="rounded-2xl border border-dashed border-clay/40 bg-paper-2 p-5">
+                    <p className="text-[0.9375rem] font-medium">Online payments aren&rsquo;t switched on</p>
+                    <p className="mt-1 text-sm text-ink-2">{online.reason}</p>
+                  </div>
+                )
               ) : (
                 <div role="tabpanel" className="rounded-2xl bg-paper-2 p-5">
                   <p className="text-sm text-ink-2">Wallet balance</p>
@@ -362,16 +273,16 @@ function Checkout() {
             <SummaryRow label="GST (included)" value={formatPrice(option.tax)} />
             <SummaryRow label="Total" value={formatPrice(total)} strong className="border-t border-line pt-4" />
           </dl>
-          <Button type="submit" form="checkout-form" size="lg" full disabled={pending || quote.hasIssues} className="mt-6">
+          <Button type="submit" form="checkout-form" size="lg" full disabled={pending || quote.hasIssues || !canPay} className="mt-6">
             {pending ? (tab === "online" ? "Waiting for payment…" : "Processing payment…") : `Pay ${formatPrice(total)}`}
           </Button>
           {quote.hasIssues ? (
-            <p role="alert" className="mt-3 text-sm text-clay-dark">
+            <p role="alert" className="mt-3 text-sm text-danger">
               An item in your bag is no longer available in the quantity you chose. <Link to="/cart" className="underline underline-offset-4">Review your bag</Link>
             </p>
           ) : null}
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> {tab === "online" ? "Payments are processed securely by Razorpay" : "Payments are processed securely by Mirchi Pay"}
+            <LockSimpleIcon size={13} /> Payments are processed securely by Razorpay
           </p>
         </aside>
       </form>

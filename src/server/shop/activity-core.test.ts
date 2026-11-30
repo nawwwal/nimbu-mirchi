@@ -24,9 +24,9 @@ describe("redaction", () => {
   })
 
   it("keeps only last4 of a card and drops the CVC", () => {
-    const json = serializeInput({ payment: { type: "card", card: { number: "4242 4242 4242 4242", expMonth: 12, expYear: 2030, cvc: "123" } } })!
-    expect(json).toContain("•••• 4242")
-    expect(json).not.toContain("4242 4242")
+    const json = serializeInput({ payment: { type: "card", card: { number: "0000 0000 0000 0000", expMonth: 12, expYear: 2030, cvc: "123" } } })!
+    expect(json).toContain("•••• 0000")
+    expect(json).not.toContain("0000 0000")
     expect(json).not.toContain("123")
     expect(json).toContain("expMonth")
   })
@@ -34,7 +34,7 @@ describe("redaction", () => {
   it("masks secrets and card numbers hiding in free text", () => {
     expect(maskSecretsInText("key pk_live_AbCdEf123456 and whsec_QUJDREVGRw== ok")).toBe("key pk_live_… and whsec_… ok")
     expect(maskSecretsInText("Authorization: Bearer abcdefghijklmnop1234")).toContain("Bearer …")
-    expect(maskSecretsInText("card 4242424242424242 order NM-12345 phone 4155550123")).toBe("card •••• 4242 order NM-12345 phone 4155550123")
+    expect(maskSecretsInText("card 0000000000000000 order NM-12345 phone 4155550123")).toBe("card •••• 0000 order NM-12345 phone 4155550123")
   })
 
   it("truncates to 2 KB and keeps JSON valid", () => {

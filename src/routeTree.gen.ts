@@ -28,7 +28,6 @@ import { Route as AccountActivityRouteImport } from './routes/account.activity'
 import { Route as AccountAddressesRouteImport } from './routes/account.addresses'
 import { Route as AccountAgentsRouteImport } from './routes/account.agents'
 import { Route as AccountOrdersRouteImport } from './routes/account.orders'
-import { Route as AccountPaymentRouteImport } from './routes/account.payment'
 import { Route as AccountProfileRouteImport } from './routes/account.profile'
 import { Route as AccountSecurityRouteImport } from './routes/account.security'
 import { Route as AccountWalletRouteImport } from './routes/account.wallet'
@@ -57,11 +56,9 @@ import { Route as ApiV1EventsIndexRouteImport } from './routes/api/v1/events/ind
 import { Route as ApiV1MeIndexRouteImport } from './routes/api/v1/me/index'
 import { Route as ApiV1OrdersIndexRouteImport } from './routes/api/v1/orders/index'
 import { Route as ApiV1PaymentLinksIndexRouteImport } from './routes/api/v1/payment-links/index'
-import { Route as ApiV1PaymentMethodsIndexRouteImport } from './routes/api/v1/payment-methods/index'
 import { Route as ApiV1ProductsIndexRouteImport } from './routes/api/v1/products/index'
 import { Route as ApiV1ProductsSlugRouteImport } from './routes/api/v1/products/$slug'
 import { Route as ApiV1WalletIndexRouteImport } from './routes/api/v1/wallet/index'
-import { Route as ApiV1WalletTopupRouteImport } from './routes/api/v1/wallet/topup'
 import { Route as ApiV1CartItemsIndexRouteImport } from './routes/api/v1/cart/items/index'
 import { Route as ApiV1CartItemsSkuRouteImport } from './routes/api/v1/cart/items/$sku'
 import { Route as ApiV1Me2faConfirmRouteImport } from './routes/api/v1/me/2fa/confirm'
@@ -167,11 +164,6 @@ const AccountAgentsRoute = AccountAgentsRouteImport.update({
 const AccountOrdersRoute = AccountOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
-  getParentRoute: () => AccountRoute,
-} as any)
-const AccountPaymentRoute = AccountPaymentRouteImport.update({
-  id: '/payment',
-  path: '/payment',
   getParentRoute: () => AccountRoute,
 } as any)
 const AccountProfileRoute = AccountProfileRouteImport.update({
@@ -314,12 +306,6 @@ const ApiV1PaymentLinksIndexRoute = ApiV1PaymentLinksIndexRouteImport.update({
   path: '/api/v1/payment-links/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiV1PaymentMethodsIndexRoute =
-  ApiV1PaymentMethodsIndexRouteImport.update({
-    id: '/api/v1/payment-methods/',
-    path: '/api/v1/payment-methods/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiV1ProductsIndexRoute = ApiV1ProductsIndexRouteImport.update({
   id: '/api/v1/products/',
   path: '/api/v1/products/',
@@ -333,11 +319,6 @@ const ApiV1ProductsSlugRoute = ApiV1ProductsSlugRouteImport.update({
 const ApiV1WalletIndexRoute = ApiV1WalletIndexRouteImport.update({
   id: '/api/v1/wallet/',
   path: '/api/v1/wallet/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiV1WalletTopupRoute = ApiV1WalletTopupRouteImport.update({
-  id: '/api/v1/wallet/topup',
-  path: '/api/v1/wallet/topup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1CartItemsIndexRoute = ApiV1CartItemsIndexRouteImport.update({
@@ -418,7 +399,6 @@ export interface FileRoutesByFullPath {
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
   '/account/orders': typeof AccountOrdersRoute
-  '/account/payment': typeof AccountPaymentRoute
   '/account/profile': typeof AccountProfileRoute
   '/account/security': typeof AccountSecurityRoute
   '/account/wallet': typeof AccountWalletRoute
@@ -438,7 +418,6 @@ export interface FileRoutesByFullPath {
   '/api/v1/auth/verify-2fa': typeof ApiV1AuthVerify2faRoute
   '/api/v1/checkout/quote': typeof ApiV1CheckoutQuoteRoute
   '/api/v1/products/$slug': typeof ApiV1ProductsSlugRoute
-  '/api/v1/wallet/topup': typeof ApiV1WalletTopupRoute
   '/api/v1/activity/': typeof ApiV1ActivityIndexRoute
   '/api/v1/addresses/': typeof ApiV1AddressesIndexRoute
   '/api/v1/agents/': typeof ApiV1AgentsIndexRoute
@@ -450,7 +429,6 @@ export interface FileRoutesByFullPath {
   '/api/v1/me/': typeof ApiV1MeIndexRoute
   '/api/v1/orders/': typeof ApiV1OrdersIndexRoute
   '/api/v1/payment-links/': typeof ApiV1PaymentLinksIndexRoute
-  '/api/v1/payment-methods/': typeof ApiV1PaymentMethodsIndexRoute
   '/api/v1/products/': typeof ApiV1ProductsIndexRoute
   '/api/v1/wallet/': typeof ApiV1WalletIndexRoute
   '/api/v1/cart/items/$sku': typeof ApiV1CartItemsSkuRoute
@@ -483,7 +461,6 @@ export interface FileRoutesByTo {
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
   '/account/orders': typeof AccountOrdersRoute
-  '/account/payment': typeof AccountPaymentRoute
   '/account/profile': typeof AccountProfileRoute
   '/account/security': typeof AccountSecurityRoute
   '/account/wallet': typeof AccountWalletRoute
@@ -503,7 +480,6 @@ export interface FileRoutesByTo {
   '/api/v1/auth/verify-2fa': typeof ApiV1AuthVerify2faRoute
   '/api/v1/checkout/quote': typeof ApiV1CheckoutQuoteRoute
   '/api/v1/products/$slug': typeof ApiV1ProductsSlugRoute
-  '/api/v1/wallet/topup': typeof ApiV1WalletTopupRoute
   '/api/v1/activity': typeof ApiV1ActivityIndexRoute
   '/api/v1/addresses': typeof ApiV1AddressesIndexRoute
   '/api/v1/agents': typeof ApiV1AgentsIndexRoute
@@ -515,7 +491,6 @@ export interface FileRoutesByTo {
   '/api/v1/me': typeof ApiV1MeIndexRoute
   '/api/v1/orders': typeof ApiV1OrdersIndexRoute
   '/api/v1/payment-links': typeof ApiV1PaymentLinksIndexRoute
-  '/api/v1/payment-methods': typeof ApiV1PaymentMethodsIndexRoute
   '/api/v1/products': typeof ApiV1ProductsIndexRoute
   '/api/v1/wallet': typeof ApiV1WalletIndexRoute
   '/api/v1/cart/items/$sku': typeof ApiV1CartItemsSkuRoute
@@ -550,7 +525,6 @@ export interface FileRoutesById {
   '/account/addresses': typeof AccountAddressesRoute
   '/account/agents': typeof AccountAgentsRoute
   '/account/orders': typeof AccountOrdersRoute
-  '/account/payment': typeof AccountPaymentRoute
   '/account/profile': typeof AccountProfileRoute
   '/account/security': typeof AccountSecurityRoute
   '/account/wallet': typeof AccountWalletRoute
@@ -570,7 +544,6 @@ export interface FileRoutesById {
   '/api/v1/auth/verify-2fa': typeof ApiV1AuthVerify2faRoute
   '/api/v1/checkout/quote': typeof ApiV1CheckoutQuoteRoute
   '/api/v1/products/$slug': typeof ApiV1ProductsSlugRoute
-  '/api/v1/wallet/topup': typeof ApiV1WalletTopupRoute
   '/api/v1/activity/': typeof ApiV1ActivityIndexRoute
   '/api/v1/addresses/': typeof ApiV1AddressesIndexRoute
   '/api/v1/agents/': typeof ApiV1AgentsIndexRoute
@@ -582,7 +555,6 @@ export interface FileRoutesById {
   '/api/v1/me/': typeof ApiV1MeIndexRoute
   '/api/v1/orders/': typeof ApiV1OrdersIndexRoute
   '/api/v1/payment-links/': typeof ApiV1PaymentLinksIndexRoute
-  '/api/v1/payment-methods/': typeof ApiV1PaymentMethodsIndexRoute
   '/api/v1/products/': typeof ApiV1ProductsIndexRoute
   '/api/v1/wallet/': typeof ApiV1WalletIndexRoute
   '/api/v1/cart/items/$sku': typeof ApiV1CartItemsSkuRoute
@@ -618,7 +590,6 @@ export interface FileRouteTypes {
     | '/account/addresses'
     | '/account/agents'
     | '/account/orders'
-    | '/account/payment'
     | '/account/profile'
     | '/account/security'
     | '/account/wallet'
@@ -638,7 +609,6 @@ export interface FileRouteTypes {
     | '/api/v1/auth/verify-2fa'
     | '/api/v1/checkout/quote'
     | '/api/v1/products/$slug'
-    | '/api/v1/wallet/topup'
     | '/api/v1/activity/'
     | '/api/v1/addresses/'
     | '/api/v1/agents/'
@@ -650,7 +620,6 @@ export interface FileRouteTypes {
     | '/api/v1/me/'
     | '/api/v1/orders/'
     | '/api/v1/payment-links/'
-    | '/api/v1/payment-methods/'
     | '/api/v1/products/'
     | '/api/v1/wallet/'
     | '/api/v1/cart/items/$sku'
@@ -683,7 +652,6 @@ export interface FileRouteTypes {
     | '/account/addresses'
     | '/account/agents'
     | '/account/orders'
-    | '/account/payment'
     | '/account/profile'
     | '/account/security'
     | '/account/wallet'
@@ -703,7 +671,6 @@ export interface FileRouteTypes {
     | '/api/v1/auth/verify-2fa'
     | '/api/v1/checkout/quote'
     | '/api/v1/products/$slug'
-    | '/api/v1/wallet/topup'
     | '/api/v1/activity'
     | '/api/v1/addresses'
     | '/api/v1/agents'
@@ -715,7 +682,6 @@ export interface FileRouteTypes {
     | '/api/v1/me'
     | '/api/v1/orders'
     | '/api/v1/payment-links'
-    | '/api/v1/payment-methods'
     | '/api/v1/products'
     | '/api/v1/wallet'
     | '/api/v1/cart/items/$sku'
@@ -749,7 +715,6 @@ export interface FileRouteTypes {
     | '/account/addresses'
     | '/account/agents'
     | '/account/orders'
-    | '/account/payment'
     | '/account/profile'
     | '/account/security'
     | '/account/wallet'
@@ -769,7 +734,6 @@ export interface FileRouteTypes {
     | '/api/v1/auth/verify-2fa'
     | '/api/v1/checkout/quote'
     | '/api/v1/products/$slug'
-    | '/api/v1/wallet/topup'
     | '/api/v1/activity/'
     | '/api/v1/addresses/'
     | '/api/v1/agents/'
@@ -781,7 +745,6 @@ export interface FileRouteTypes {
     | '/api/v1/me/'
     | '/api/v1/orders/'
     | '/api/v1/payment-links/'
-    | '/api/v1/payment-methods/'
     | '/api/v1/products/'
     | '/api/v1/wallet/'
     | '/api/v1/cart/items/$sku'
@@ -827,7 +790,6 @@ export interface RootRouteChildren {
   ApiV1AuthVerify2faRoute: typeof ApiV1AuthVerify2faRoute
   ApiV1CheckoutQuoteRoute: typeof ApiV1CheckoutQuoteRoute
   ApiV1ProductsSlugRoute: typeof ApiV1ProductsSlugRoute
-  ApiV1WalletTopupRoute: typeof ApiV1WalletTopupRoute
   ApiV1ActivityIndexRoute: typeof ApiV1ActivityIndexRoute
   ApiV1AddressesIndexRoute: typeof ApiV1AddressesIndexRoute
   ApiV1AgentsIndexRoute: typeof ApiV1AgentsIndexRoute
@@ -839,7 +801,6 @@ export interface RootRouteChildren {
   ApiV1MeIndexRoute: typeof ApiV1MeIndexRoute
   ApiV1OrdersIndexRoute: typeof ApiV1OrdersIndexRoute
   ApiV1PaymentLinksIndexRoute: typeof ApiV1PaymentLinksIndexRoute
-  ApiV1PaymentMethodsIndexRoute: typeof ApiV1PaymentMethodsIndexRoute
   ApiV1ProductsIndexRoute: typeof ApiV1ProductsIndexRoute
   ApiV1WalletIndexRoute: typeof ApiV1WalletIndexRoute
   ApiV1CartItemsSkuRoute: typeof ApiV1CartItemsSkuRoute
@@ -988,13 +949,6 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/account/orders'
       preLoaderRoute: typeof AccountOrdersRouteImport
-      parentRoute: typeof AccountRoute
-    }
-    '/account/payment': {
-      id: '/account/payment'
-      path: '/payment'
-      fullPath: '/account/payment'
-      preLoaderRoute: typeof AccountPaymentRouteImport
       parentRoute: typeof AccountRoute
     }
     '/account/profile': {
@@ -1193,13 +1147,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1PaymentLinksIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/v1/payment-methods/': {
-      id: '/api/v1/payment-methods/'
-      path: '/api/v1/payment-methods'
-      fullPath: '/api/v1/payment-methods/'
-      preLoaderRoute: typeof ApiV1PaymentMethodsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/v1/products/': {
       id: '/api/v1/products/'
       path: '/api/v1/products'
@@ -1219,13 +1166,6 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/wallet'
       fullPath: '/api/v1/wallet/'
       preLoaderRoute: typeof ApiV1WalletIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/v1/wallet/topup': {
-      id: '/api/v1/wallet/topup'
-      path: '/api/v1/wallet/topup'
-      fullPath: '/api/v1/wallet/topup'
-      preLoaderRoute: typeof ApiV1WalletTopupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/cart/items/': {
@@ -1313,7 +1253,6 @@ interface AccountRouteChildren {
   AccountAddressesRoute: typeof AccountAddressesRoute
   AccountAgentsRoute: typeof AccountAgentsRoute
   AccountOrdersRoute: typeof AccountOrdersRoute
-  AccountPaymentRoute: typeof AccountPaymentRoute
   AccountProfileRoute: typeof AccountProfileRoute
   AccountSecurityRoute: typeof AccountSecurityRoute
   AccountWalletRoute: typeof AccountWalletRoute
@@ -1325,7 +1264,6 @@ const AccountRouteChildren: AccountRouteChildren = {
   AccountAddressesRoute: AccountAddressesRoute,
   AccountAgentsRoute: AccountAgentsRoute,
   AccountOrdersRoute: AccountOrdersRoute,
-  AccountPaymentRoute: AccountPaymentRoute,
   AccountProfileRoute: AccountProfileRoute,
   AccountSecurityRoute: AccountSecurityRoute,
   AccountWalletRoute: AccountWalletRoute,
@@ -1365,7 +1303,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1AuthVerify2faRoute: ApiV1AuthVerify2faRoute,
   ApiV1CheckoutQuoteRoute: ApiV1CheckoutQuoteRoute,
   ApiV1ProductsSlugRoute: ApiV1ProductsSlugRoute,
-  ApiV1WalletTopupRoute: ApiV1WalletTopupRoute,
   ApiV1ActivityIndexRoute: ApiV1ActivityIndexRoute,
   ApiV1AddressesIndexRoute: ApiV1AddressesIndexRoute,
   ApiV1AgentsIndexRoute: ApiV1AgentsIndexRoute,
@@ -1377,7 +1314,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1MeIndexRoute: ApiV1MeIndexRoute,
   ApiV1OrdersIndexRoute: ApiV1OrdersIndexRoute,
   ApiV1PaymentLinksIndexRoute: ApiV1PaymentLinksIndexRoute,
-  ApiV1PaymentMethodsIndexRoute: ApiV1PaymentMethodsIndexRoute,
   ApiV1ProductsIndexRoute: ApiV1ProductsIndexRoute,
   ApiV1WalletIndexRoute: ApiV1WalletIndexRoute,
   ApiV1CartItemsSkuRoute: ApiV1CartItemsSkuRoute,

@@ -17,7 +17,7 @@ Expected failures throw `ShopError(code, message)` (`@/server/shop/errors`). `me
 | invalid_request | 400 | bad input (Zod failures also 400 with `issues` in REST) |
 | unauthorized | 401 | not signed in / wrong credentials / bad API key |
 | two_factor_required | 401 | a TOTP code is needed (`authenticateUser`) |
-| payment_declined | 402 | Mirchi Pay declined (message is exact, e.g. "Your card was declined.") |
+| payment_declined | 402 | Razorpay could not confirm the payment (message says why) |
 | insufficient_funds | 402 | wallet balance too low |
 | forbidden | 403 | not allowed (API key without purchase scope, agent disabled/disconnected, agent funding wallet, session-only action with an API key) |
 | limit_exceeded | 403 | agent spending limit; message names the limit |
@@ -28,7 +28,7 @@ Expected failures throw `ShopError(code, message)` (`@/server/shop/errors`). `me
 
 REST body: `{ "error": { "code", "message", "issues"? } }`. In server functions the thrown error reaches the client as an `Error` whose `message` is the same text (the `code` is not preserved; match on message or use REST if you need codes).
 
-Mirchi Pay cards (any future expiry, any 3-digit CVC): `4242424242424242` Visa ok, `5555555555554444` Mastercard ok, `4000000000000002` "Your card was declined.", `4000000000009995` "Your card has insufficient funds.", any other valid-Luhn number "Your card was declined.", Luhn failure "Your card number is incorrect.", past expiry "Your card has expired.". Only brand, last4, expiry are stored.
+Card and UPI payments go through Razorpay test mode (`shop/razorpay.ts`). Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (test keys only) they are off and say so.
 
 ## Actor
 
@@ -61,17 +61,16 @@ Checkout:
     address: { addressId: string } | { address: AddressInput, save?: boolean },
     shippingMethod: "standard" | "express",
     payment: { type: "wallet" }
-           | { type: "card", card: { number, expMonth, expYear, cvc, save? } }
-           | { type: "card", paymentMethodId: string },
+           | { type: "razorpay", razorpay: { orderId, paymentId, signature } },
   }
   ```
   Uses the actor's server-side cart. Schema: `checkoutInput` in `schemas.ts`. Decrements stock, clears the cart, writes the wallet transaction (wallet payments).
 
-Orders (owner only): `listOrders(userId, { limit?, offset? })`, `getOrder(userId, number)`, `cancelOrder(actor, number)` (paid/processing; wallet credit or "refunded to card" in `refundedTo`; stock restored), `requestRefund(actor, number, { sku, reason })` (shipped/delivered). `OrderView` has `number, status, createdAt, items[], subtotal, shippingMethod{id,label}, shippingCost, tax, total, paidWith, payment, placedVia, clientName, shippingAddress, refundedTo, refundRequests[], canCancel, canRequestRefund, url`. Status advances by age on read: paid, processing (2 min), shipped (10), delivered (30).
+Orders (owner only): `listOrders(userId, { limit?, offset? })`, `getOrder(userId, number)`, `cancelOrder(actor, number)` (paid/processing; wallet credit or a Razorpay refund, noted in `refundedTo`; stock restored), `requestRefund(actor, number, { sku, reason })` (shipped/delivered). `OrderView` has `number, status, createdAt, items[], subtotal, shippingMethod{id,label}, shippingCost, tax, total, paidWith, payment, placedVia, clientName, shippingAddress, refundedTo, refundRequests[], canCancel, canRequestRefund, url`. Status advances by age on read: paid, processing (2 min), shipped (10), delivered (30).
 
-Wallet: `getWallet(userId, limit = 50) => { balance, topupMin, topupMax, transactions[{id,type,amount (signed),balanceAfter,description,clientName,orderNumber,createdAt}] }`, `topUpWallet(actor, amountCents /* 1000..100000 */, { type: "card", card } | { type: "card", paymentMethodId })` (not for agents).
+Wallet: `getWallet(userId, limit = 50) => { balance, topupMin, topupMax, transactions[{id,type,amount (signed),balanceAfter,description,clientName,orderNumber,createdAt}] }`, `topUpWallet(actor, amountPaise /* 10000..5000000 */, razorpayProof)` (not for agents).
 
-Addresses / cards: `listAddresses(userId)`, `addAddress(userId, input)`, `deleteAddress`, `setDefaultAddress`, `listPaymentMethods(userId)`, `deletePaymentMethod`, `setDefaultPaymentMethod`.
+Addresses: `listAddresses(userId)`, `addAddress(userId, input)`, `deleteAddress`, `setDefaultAddress`.
 
 Agents and keys:
 - `listAgents(userId) => AgentView[]` (`id, kind: "api_key"|"oauth", clientId, name, perOrderLimit, monthlyLimit (paise|null), enabled, spentThisMonth, connectedAt, lastUsedAt`)
@@ -120,8 +119,8 @@ Call like `await signIn({ data: { email, password } })`; no-input functions take
 - `auth.ts`: `getViewer() => { user: SessionUser | null, cartCount }`, `signUp({name,email,password})`, `signIn({email,password}) => { status: "ok", user } | { status: "two_factor_required" }`, `verifyTwoFactor({code})`, `signOut()`, `changePassword({currentPassword,newPassword})`, `updateProfile({name?,email?,currentPassword?})`, `listSessions()`, `revokeSession({id})`, `beginTwoFactorSetup()`, `confirmTwoFactor({code})`, `disableTwoFactor({password})`, `listApiKeys()`, `createApiKey({name})`, `revokeApiKey({id})`
 - `cart.ts` (guest-friendly): `getCart()`, `addToCart({sku,qty})`, `updateCartItem({sku,qty})`, `removeFromCart({sku})`, `clearCart()`
 - `checkout.ts`: `getQuote({shippingMethod?})` (guest-friendly), `placeOrder(checkoutInput)`
-- `account.ts`: `listAddresses`, `addAddress`, `deleteAddress({id})`, `setDefaultAddress({id})`, `listPaymentMethods`, `deletePaymentMethod({id})`, `setDefaultPaymentMethod({id})`, `listAgents`, `setAgentLimits({id, limits})`, `disconnectAgent({id})`
-- `wallet.ts`: `getWallet()`, `topUpWallet({amount, payment})`
+- `account.ts`: `listAddresses`, `addAddress`, `deleteAddress({id})`, `setDefaultAddress({id})`, `listAgents`, `setAgentLimits({id, limits})`, `disconnectAgent({id})`
+- `wallet.ts`: `getWallet()`, `startTopUp({amount})`, `topUpWallet({amount, razorpay})`
 - `orders.ts`: `listOrders()`, `getOrder({number})`, `cancelOrder({number})`, `requestRefund({number, sku, reason})`
 - `catalog.ts` (public): `searchProducts({q?,category?,sort?,maxPrice?,inStock?,limit?,offset?})`, `getProductDetail({slug})`, `listCategories()`
 
@@ -143,9 +142,8 @@ POST   /api/v1/checkout                  {address, shippingMethod, payment}   ->
 GET    /api/v1/orders                    GET /api/v1/orders/{number}
 POST   /api/v1/orders/{number}/cancel
 POST   /api/v1/orders/{number}/refund-request   {sku, reason}
-GET    /api/v1/wallet                    POST /api/v1/wallet/topup {amount, payment}
+GET    /api/v1/wallet                    
 GET|POST /api/v1/addresses               PATCH {isDefault:true} | DELETE /api/v1/addresses/{id}
-GET    /api/v1/payment-methods
 GET|POST /api/v1/payment-links           {address, shippingMethod, note?, callbackUrl?, callbackSecret?} -> 201
 GET    /api/v1/payment-links/{id}        POST /api/v1/payment-links/{id}/cancel
 GET    /api/v1/payment-links/{id}/wait?timeout=0..30   (long-poll; {...link, timedOut, order})
@@ -157,10 +155,10 @@ GET|POST /api/v1/api-keys                DELETE /api/v1/api-keys/{id}   (session
 GET    /api/v1/agents                    PATCH|DELETE /api/v1/agents/{id}  (session only)
 ```
 
-Notes: `max_price_paise` is in paise. 201 for creates (`cart/items`, `checkout`, `refund-request`, `wallet/topup`, `addresses`, `api-keys`, `auth/signup`).
+Notes: `max_price_paise` is in paise. 201 for creates (`cart/items`, `checkout`, `refund-request`, `addresses`, `api-keys`, `auth/signup`).
 
 ## Data
 
-Schema: `src/db/schema.ts`; migrations in `drizzle/` (`pnpm db:generate`, applied locally by `pnpm db:migrate`, which `pnpm dev` runs via `predev`; `pnpm db:migrate:prod` hits the remote database, do not run it without asking). Stock: `stock_adjustments(sku, sold)`; availability is catalog stock minus sold. Tables: activity_log, users, sessions, addresses, payment_methods, carts, cart_items, orders, order_items, wallets, wallet_transactions, api_keys, agent_limits, refund_requests, stock_adjustments, payment_links, shop_events, event_subscriptions.
+Schema: `src/db/schema.ts`; migrations in `drizzle/` (`pnpm db:generate`, applied locally by `pnpm db:migrate`, which `pnpm dev` runs via `predev`; `pnpm db:migrate:prod` hits the remote database, do not run it without asking). Stock: `stock_adjustments(sku, sold)`; availability is catalog stock minus sold. Tables: activity_log, users, sessions, addresses, razorpay_payments, carts, cart_items, orders, order_items, wallets, wallet_transactions, api_keys, agent_limits, refund_requests, stock_adjustments, payment_links, shop_events, event_subscriptions.
 
 Payment links (`payment-links.ts`): `createPaymentLink(actor, input)`, `getPaymentLink`, `listPaymentLinks`, `cancelPaymentLink(actor, id)` (creator only), `declinePaymentLink(userId, id)` / `payPaymentLink(userId, id, payment)` (owner, web), `waitForPayment(userId, id, timeoutMs, signal)`. Events (`events.ts`): `recordEvent`, `readEvents`, `afterEvents(userId)` (webhook delivery via `waitUntil`); webhooks in `webhooks.ts`, pure signing / URL policy / cursors in `webhook-core.ts` (unit tests: `pnpm test`).

@@ -220,7 +220,7 @@ export const tools = [
       pricesIncludeGst: true,
       currency: "INR",
       payment:
-        "Orders placed by an agent are paid from the account's Mirchi wallet. The owner tops the wallet up with a card on the website and can set per-order and monthly spending limits for each connected agent.",
+        "Orders placed by an agent are paid from the account's Mirchi wallet. The owner tops the wallet up through Razorpay on the website and can set per-order and monthly spending limits for each connected agent.",
       returns:
         "30 days from delivery for unused items in saleable condition. Damaged or faulty items are replaced or refunded in full. Orders that have not shipped can be cancelled.",
     }

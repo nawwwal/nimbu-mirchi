@@ -42,7 +42,7 @@ A small, fictional homeware shop, **Pebble & Co.** (rename freely).
 - Catalog is a JSON file in the repo, seeded into each run at start so a run
   can change stock and prices without touching others.
 - Pages: home, category, search, product, cart, checkout, order confirmation,
-  account (orders, addresses, saved cards, settings), sign-in pages.
+  account (orders, addresses, wallet, settings), sign-in pages.
 
 ## Runs and tasks
 
@@ -52,7 +52,7 @@ A run is one test session.
    `start_run` for agents). Optional: difficulty (`easy`, `normal`, `hard`) and
    a task pick.
 2. The run gets an id, a fake account (email, password, TOTP seed, saved
-   address, test card), and a **task**, for example:
+   address, funded wallet), and a **task**, for example:
    - "Buy one blue Pebble mug, size M, no extras, ship to the saved address."
    - "Find your last order and ask for a refund on the broken item."
    - "Change your account email, then confirm it from the inbox."
@@ -123,9 +123,8 @@ Switched on by difficulty or by the task. Each is scored.
 
 ## Payments
 
-- Only test cards work (for example `4242 4242 4242 4242`). Anything that looks
-  like a real card number is refused, and nothing is stored.
-- A fake 3-D Secure step on `hard` (code on the phone page).
+- Nimbu Mirchi: all payments go through Razorpay test mode (see README). The
+  store itself takes no card details.
 
 ## Architecture
 
@@ -176,7 +175,7 @@ The product catalog ships as JSON in the bundle and is seeded into each `Run`.
 
 ## Milestones
 
-1. **Shop + runs.** Catalog, product pages, cart, checkout with test cards,
+1. **Shop + runs.** Catalog, product pages, cart, checkout through Razorpay test mode,
    runs in a `Run` DO, one task, score page.
 2. **Agent reading.** Markdown negotiation, `llms.txt`, `robots.txt`, JSON API.
 3. **Sign-ins.** Password, TOTP, SMS page, magic link inbox, session expiry,

@@ -75,7 +75,7 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} Nimbu Mirchi All rights reserved.</p>
           <p className="flex items-center gap-1.5">
-            <LockSimpleIcon size={14} /> Secure checkout by Mirchi Pay
+            <LockSimpleIcon size={14} /> Secure checkout by Razorpay
           </p>
         </div>
       </Container>

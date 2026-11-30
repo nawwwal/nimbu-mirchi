@@ -34,25 +34,6 @@ export const setDefaultAddress = createServerFn({ method: "POST" })
     return account.setDefaultAddress(user.id, data.id)
   })
 
-export const listPaymentMethods = createServerFn({ method: "GET" }).handler(async () => {
-  const { user } = await requireWebUser()
-  return account.listPaymentMethods(user.id)
-})
-
-export const deletePaymentMethod = createServerFn({ method: "POST" })
-  .inputValidator(idInput)
-  .handler(async ({ data }) => {
-    const { user } = await requireWebUser()
-    return account.deletePaymentMethod(user.id, data.id)
-  })
-
-export const setDefaultPaymentMethod = createServerFn({ method: "POST" })
-  .inputValidator(idInput)
-  .handler(async ({ data }) => {
-    const { user } = await requireWebUser()
-    return account.setDefaultPaymentMethod(user.id, data.id)
-  })
-
 /** Connected agents (API keys and OAuth clients) with spend this month. */
 export const listAgents = createServerFn({ method: "GET" }).handler(async () => {
   const { user } = await requireWebUser()

@@ -4,7 +4,7 @@ import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-rout
 import {
   CheckCircleIcon,
   ClockCountdownIcon,
-  CreditCardIcon,
+  LightningIcon,
   LockSimpleIcon,
   ProhibitIcon,
   QuestionIcon,
@@ -13,17 +13,18 @@ import {
   WalletIcon,
   XCircleIcon,
 } from "@phosphor-icons/react"
-import { declinePaymentRequest, getPaymentRequest, payPaymentRequest } from "@/server/fns/payment-links"
+import { declinePaymentRequest, getPaymentRequest, payPaymentRequest, startPaymentRequest } from "@/server/fns/payment-links"
+import { onlinePayments } from "@/server/fns/checkout"
 import { signOut } from "@/server/fns/auth"
 import { formatPrice } from "@/data/catalog"
 import { Container } from "@/components/ui/container"
 import { Button, buttonClass } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { cn } from "@/components/ui/cn"
-import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { SummaryRow } from "@/components/commerce/order-summary"
-import { ChoiceCard, FormError, Panel, PanelTitle } from "@/components/commerce/panel"
-import { emptyCard, errMsg, formatDateTime, optionsLabel, parseCard, type CardErrors } from "@/components/commerce/format"
+import { FormError, Panel, PanelTitle } from "@/components/commerce/panel"
+import { errMsg, formatDateTime, optionsLabel } from "@/components/commerce/format"
+import { PaymentCancelled, loadRazorpay, openRazorpay } from "@/components/commerce/razorpay"
 import { useViewer } from "@/components/layout/viewer"
 import { pageHead } from "@/components/seo"
 
@@ -32,7 +33,10 @@ export const Route = createFileRoute("/pay/$id")({
     if (!context.viewer.user) throw redirect({ to: "/signin", search: { redirect: location.href } })
     return { user: context.viewer.user }
   },
-  loader: ({ params }) => getPaymentRequest({ data: { id: params.id } }),
+  loader: async ({ params }) => {
+    const [request, online] = await Promise.all([getPaymentRequest({ data: { id: params.id } }), onlinePayments()])
+    return { request, online }
+  },
   head: () => pageHead({ title: "Payment request", description: "Review an order put together for you and pay for it securely." }),
   component: PayPage,
 })
@@ -42,7 +46,7 @@ type Found = Extract<Data, { state: "found" }>
 type Link = Found["link"]
 
 function PayPage() {
-  const data = Route.useLoaderData()
+  const { request: data, online } = Route.useLoaderData()
   const { user } = Route.useRouteContext()
   const { id } = Route.useParams()
   if (data.state === "not_found")
@@ -53,7 +57,7 @@ function PayPage() {
       </Outcome>
     )
   if (data.state === "other_account") return <OtherAccount email={user.email} id={id} />
-  return <Request initial={data} />
+  return <Request initial={data} online={online} />
 }
 
 function Outcome({ icon, title, tone = "neutral", children }: { icon: ReactNode; title: string; tone?: "moss" | "neutral"; children: ReactNode }) {
@@ -140,16 +144,13 @@ function countdownLabel(ms: number) {
   return m >= 1 ? `${m} min ${String(s).padStart(2, "0")} s` : `${s} s`
 }
 
-function Request({ initial }: { initial: Found }) {
+function Request({ initial, online }: { initial: Found; online: { enabled: boolean; reason: string | null } }) {
   const router = useRouter()
   const { refresh } = useViewer()
   const paymentRef = useRef<HTMLDivElement>(null)
   const [link, setLink] = useState(initial.link)
-  const { cards, walletBalance } = initial
-  const [tab, setTab] = useState<"card" | "wallet">(cards.length === 0 && walletBalance >= initial.link.total ? "wallet" : "card")
-  const [cardChoice, setCardChoice] = useState<string>(cards[0]?.id ?? "new")
-  const [card, setCard] = useState(emptyCard)
-  const [cardErrors, setCardErrors] = useState<CardErrors>({})
+  const { walletBalance } = initial
+  const [chosenTab, setTab] = useState<"online" | "wallet">(!online.enabled && walletBalance >= initial.link.total ? "wallet" : "online")
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
   const [declineOpen, setDeclineOpen] = useState(false)
@@ -174,38 +175,39 @@ function Request({ initial }: { initial: Found }) {
   if (link.status !== "open") return <Resolved link={link} />
 
   const walletOk = walletBalance >= link.total
+  const tab = chosenTab === "wallet" && !walletOk ? "online" : chosenTab
+  const canPay = tab === "wallet" || online.enabled
   const a = link.shippingAddress
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (pending) return
     setError(undefined)
-    let payment: { type: "wallet" } | { type: "card"; paymentMethodId: string } | { type: "card"; card: Extract<ReturnType<typeof parseCard>, { ok: true }>["card"] } = { type: "wallet" }
-    if (tab === "card") {
-      if (cardChoice !== "new") payment = { type: "card", paymentMethodId: cardChoice }
-      else {
-        const parsed = parseCard(card)
-        if (!parsed.ok) {
-          setCardErrors(parsed.errors)
-          requestAnimationFrame(() => document.querySelector("[aria-invalid=true]")?.scrollIntoView({ block: "center", behavior: "smooth" }))
-          return
-        }
-        setCardErrors({})
-        payment = { type: "card", card: parsed.card }
+    setPending(true)
+    let payment: Parameters<typeof payPaymentRequest>[0]["data"]["payment"] = { type: "wallet" }
+    if (tab === "online") {
+      try {
+        const [started] = await Promise.all([startPaymentRequest({ data: { id: link.id } }), loadRazorpay()])
+        payment = { type: "razorpay", razorpay: await openRazorpay(started, `Payment request from ${who(link)}`, setError) }
+      } catch (err) {
+        failPayment(err instanceof PaymentCancelled ? err.message : errMsg(err, "We couldn't start the payment. Please try again."))
+        return
       }
     }
-    setPending(true)
     try {
       const res = await payPaymentRequest({ data: { id: link.id, payment } })
       void refresh()
       await router.navigate({ to: "/orders/$number", params: { number: res.order.number }, search: { placed: 1 } })
     } catch (err) {
-      setError(errMsg(err, "We couldn't complete your payment. Please try again."))
-      setPending(false)
-      // The request may have been withdrawn or expired meanwhile.
-      getPaymentRequest({ data: { id: link.id } }).then((d) => d.state === "found" && setLink(d.link), () => {})
-      requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }))
+      failPayment(errMsg(err, payment.type === "razorpay" ? "Your payment went through but we couldn't place the order. It will be refunded automatically." : "We couldn't complete your payment. Please try again."))
     }
+  }
+
+  function failPayment(message: string) {
+    setError(message)
+    setPending(false)
+    getPaymentRequest({ data: { id: link.id } }).then((d) => d.state === "found" && setLink(d.link), () => {})
+    requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }))
   }
 
   async function decline() {
@@ -286,7 +288,7 @@ function Request({ initial }: { initial: Found }) {
               <div role="tablist" aria-label="Payment method" className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-paper-2 p-1">
                 {(
                   [
-                    ["card", "Card", CreditCardIcon],
+                    ["online", "UPI, cards & more", LightningIcon],
                     ["wallet", "Wallet", WalletIcon],
                   ] as const
                 ).map(([id, label, Icon]) => (
@@ -308,26 +310,18 @@ function Request({ initial }: { initial: Found }) {
                 ))}
               </div>
 
-              {tab === "card" ? (
-                <div role="tabpanel">
-                  <MirchiPayHeader className="mb-4" />
-                  {cards.length > 0 ? (
-                    <div className="mb-4 grid gap-3">
-                      {cards.map((c) => (
-                        <ChoiceCard key={c.id} name="card" checked={cardChoice === c.id} onChange={() => setCardChoice(c.id)}>
-                          <span className="flex items-baseline justify-between gap-3">
-                            <span className="text-[0.9375rem] font-medium">{c.brand} ending {c.last4}</span>
-                            <span className="text-sm tabular-nums text-ink-2">Expires {String(c.expMonth).padStart(2, "0")}/{String(c.expYear).slice(-2)}</span>
-                          </span>
-                        </ChoiceCard>
-                      ))}
-                      <ChoiceCard name="card" checked={cardChoice === "new"} onChange={() => setCardChoice("new")}>
-                        <span className="text-[0.9375rem] font-medium">Use a new card</span>
-                      </ChoiceCard>
-                    </div>
-                  ) : null}
-                  {cardChoice === "new" ? <CardForm value={card} onChange={setCard} errors={cardErrors} idPrefix="pay" /> : null}
-                </div>
+              {tab === "online" ? (
+                online.enabled ? (
+                  <div role="tabpanel" className="rounded-2xl bg-paper-2 p-5">
+                    <p className="text-[0.9375rem] font-medium">Pay with UPI, cards, netbanking or wallets</p>
+                    <p className="mt-1 text-sm text-ink-2">A secure Razorpay window opens when you pay. You come straight back here once it&rsquo;s done.</p>
+                  </div>
+                ) : (
+                  <div role="tabpanel" className="rounded-2xl border border-dashed border-clay/40 bg-paper-2 p-5">
+                    <p className="text-[0.9375rem] font-medium">Online payments aren&rsquo;t switched on</p>
+                    <p className="mt-1 text-sm text-ink-2">{online.reason}</p>
+                  </div>
+                )
               ) : (
                 <div role="tabpanel" className="rounded-2xl bg-paper-2 p-5">
                   <p className="text-sm text-ink-2">Wallet balance</p>
@@ -371,14 +365,14 @@ function Request({ initial }: { initial: Found }) {
             <SummaryRow label="GST (included)" value={formatPrice(link.tax)} />
             <SummaryRow label="Total" value={formatPrice(link.total)} strong className="border-t border-line pt-4" />
           </dl>
-          <Button type="submit" form="pay-form" size="lg" full disabled={pending || left === 0} className="mt-6">
-            {pending ? "Processing payment…" : `Pay ${formatPrice(link.total)}`}
+          <Button type="submit" form="pay-form" size="lg" full disabled={pending || left === 0 || !canPay} className="mt-6">
+            {pending ? (tab === "online" ? "Waiting for payment…" : "Processing payment…") : `Pay ${formatPrice(link.total)}`}
           </Button>
           <Button variant="ghost" full disabled={pending} className="mt-2" onClick={() => setDeclineOpen(true)}>
             Decline request
           </Button>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> Payments are processed securely by Mirchi Pay
+            <LockSimpleIcon size={13} /> Payments are processed securely by Razorpay
           </p>
         </aside>
       </form>

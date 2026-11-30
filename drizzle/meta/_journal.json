@@ -29,6 +29,13 @@
       "when": 1796042685094,
       "tag": "0003_visit_log",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796045418521,
+      "tag": "0004_razorpay_payments",
+      "breakpoints": true
     }
   ]
 }

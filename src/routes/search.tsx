@@ -15,7 +15,7 @@ interface Search {
   inStock?: boolean
 }
 
-const suggestions = ["mug", "linen", "lamp", "oak", "planter", "towel"]
+const suggestions = ["brass", "terracotta", "kansa", "lamp", "dhurrie", "planter"]
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s: Record<string, unknown>): Search => ({

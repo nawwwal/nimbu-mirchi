@@ -98,7 +98,7 @@ export async function toOrderView(row: OrderRow) {
     shippingCost: r.shippingCost,
     tax: r.tax,
     total: r.total,
-    paidWith: r.paidWith as "card" | "wallet",
+    paidWith: (r.paidWith === "wallet" ? "wallet" : "razorpay") as "razorpay" | "wallet",
     payment: paymentLabel(r),
     placedVia: r.placedVia as Actor["via"],
     clientName: r.clientName,
@@ -157,13 +157,21 @@ export async function cancelOrder(actor: Actor, number: string) {
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, o.id)).all()
   const now = Date.now()
   const refundedTo = paymentLabel(o)
-  if (o.cardBrand?.startsWith("Razorpay")) await refundRazorpayPayment(o.cardLast4 ?? "", o.total)
   const claimed = await db
     .update(orders)
     .set({ status: "cancelled", refundedTo, updatedAt: now })
     .where(and(eq(orders.id, o.id), eq(orders.status, o.status)))
     .returning({ id: orders.id })
   if (!claimed.length) throw new ShopError("conflict", "This order just changed. Refresh and try again.")
+  const razorpayPaymentId = o.cardBrand?.startsWith("Razorpay") ? /pay_[A-Za-z0-9]+/.exec(o.cardLast4 ?? "")?.[0] : undefined
+  if (razorpayPaymentId) {
+    try {
+      await refundRazorpayPayment(razorpayPaymentId, o.total)
+    } catch (e) {
+      await db.update(orders).set({ status: o.status, refundedTo: o.refundedTo, updatedAt: o.updatedAt }).where(eq(orders.id, o.id))
+      throw e
+    }
+  }
   await statusEvent(o, "cancelled", now)
   afterEvents(o.userId)
   // Put the stock back.

@@ -88,7 +88,7 @@ function needUser(ctx: WebMcpContext) {
   return user
 }
 
-const SHIPPING_INFO = `Delivery: standard is ₹99 and free on orders of ₹1,499 or more; express is ₹249. Prices include GST. Pay from your Mirchi wallet or with a card at checkout; assistants pay from the wallet. Returns are accepted for 30 days after delivery: ask for a refund on an item from the order page.`
+const SHIPPING_INFO = `Delivery: standard is ₹99 and free on orders of ₹1,499 or more; express is ₹249. Prices include GST. Pay from your Mirchi wallet or online through Razorpay at checkout; assistants pay from the wallet. Returns are accepted for 30 days after delivery: ask for a refund on an item from the order page.`
 
 const handlers: Record<string, Handler> = {
   search_products: (i) =>
@@ -145,7 +145,7 @@ const handlers: Record<string, Handler> = {
 
     const wallet = await api("GET", "/api/v1/wallet?limit=1")
     if (wallet.balance < total) {
-      throw new ToolError(`The wallet balance (${usd(wallet.balance)}) doesn't cover this order (${usd(total)}). The customer can top it up in their account, or use create_payment_link to let them pay by card.`)
+      throw new ToolError(`The wallet balance (${usd(wallet.balance)}) doesn't cover this order (${usd(total)}). The customer can top it up in their account, or use create_payment_link to let them pay online through Razorpay.`)
     }
 
     const where = [address.fullName, address.line1, address.city].filter(Boolean).join(", ")

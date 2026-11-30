@@ -2,7 +2,7 @@ import { desc, eq, inArray, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { orders, walletTransactions, wallets } from "@/db/schema"
 import { newId, ShopError } from "./errors"
-import { cardLabel, chargeCardPayment, type CardPayment } from "./pay"
+import { refundRazorpayPayment, verifyRazorpayPayment, type RazorpayProof } from "./razorpay"
 import { isAgent, type Actor } from "./types"
 
 export const TOPUP_MIN = 10_000
@@ -65,26 +65,35 @@ export async function getWallet(userId: string, limit = 50) {
   }
 }
 
-/** Add funds with a card. Amount in paise, ₹100 to ₹50,000. People only: agents cannot fund the wallet. */
-export async function topUpWallet(actor: Actor, amount: number, payment: CardPayment) {
+/** Add funds through Razorpay. Amount in paise, ₹100 to ₹50,000. People only: agents cannot fund the wallet. */
+export async function topUpWallet(actor: Actor, amount: number, proof: RazorpayProof) {
   if (isAgent(actor))
     throw new ShopError("forbidden", "Agents can't add funds. The account owner tops up the wallet.")
   if (!Number.isInteger(amount) || amount < TOPUP_MIN || amount > TOPUP_MAX)
     throw new ShopError("invalid_request", "You can add between ₹100 and ₹50,000 at a time.")
-  const card = await chargeCardPayment(actor.userId, payment)
-  await ensureWallet(actor.userId)
+  const paid = await verifyRazorpayPayment(proof, amount, { userId: actor.userId, purpose: "topup" })
+  try {
+    await credit(actor.userId, amount, `Added funds with ${paid.brand} · ${paid.reference}`)
+  } catch (e) {
+    await refundRazorpayPayment(paid.paymentId, amount)
+    throw e
+  }
+  return getWallet(actor.userId)
+}
+
+async function credit(userId: string, amount: number, description: string) {
+  await ensureWallet(userId)
   const [row] = await db
     .update(wallets)
     .set({ balance: sql`${wallets.balance} + ${amount}`, updatedAt: Date.now() })
-    .where(eq(wallets.userId, actor.userId))
+    .where(eq(wallets.userId, userId))
     .returning({ balance: wallets.balance })
   await db.insert(walletTransactions).values({
     id: newId(),
-    userId: actor.userId,
+    userId,
     type: "topup",
     amount,
     balanceAfter: row!.balance,
-    description: `Added funds with ${cardLabel(card)}`,
+    description,
   })
-  return getWallet(actor.userId)
 }

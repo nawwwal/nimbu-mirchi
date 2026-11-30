@@ -231,7 +231,7 @@ export const createPaymentLink = spec({
   name: "create_payment_link",
   title: "Ask the owner to pay",
   description:
-    "Ask the account owner to pay for the current bag instead of paying from the wallet, for example when the wallet balance is too low or the order is over your spending limit. Snapshots the bag, delivery address and shipping method into a payment link and returns its URL; give the URL to the person. They open it signed in to their account, review the items and pay with a card or their wallet, or decline. Links expire after 30 minutes. Then call wait_for_payment to be told the moment they pay (it returns the order). Clients that support the MCP Tasks extension get a task to poll instead. Your spending limits do not apply because the owner is paying.",
+    "Ask the account owner to pay for the current bag instead of paying from the wallet, for example when the wallet balance is too low or the order is over your spending limit. Snapshots the bag, delivery address and shipping method into a payment link and returns its URL; give the URL to the person. They open it signed in to their account, review the items and pay through Razorpay (UPI, cards, netbanking) or with their wallet, or decline. Links expire after 30 minutes. Then call wait_for_payment to be told the moment they pay (it returns the order). Clients that support the MCP Tasks extension get a task to poll instead. Your spending limits do not apply because the owner is paying.",
   auth: "user",
   readOnly: false,
   input: z.object({

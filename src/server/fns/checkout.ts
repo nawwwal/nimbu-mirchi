@@ -5,7 +5,7 @@ import { summarize, tracked } from "../shop/activity"
 import * as checkout from "../shop/checkout"
 import { checkoutInput, shippingMethodInput } from "../shop/schemas"
 import { ShopError } from "../shop/errors"
-import { createRazorpayOrder, razorpayEnabled } from "../shop/razorpay"
+import { createRazorpayOrder, razorpayStatus, RAZORPAY_OFF } from "../shop/razorpay"
 
 /** Itemised quote with every shipping option. Pass `shippingMethod` to also get `selected`. */
 export const getQuote = createServerFn({ method: "POST" })
@@ -23,7 +23,10 @@ export const placeOrder = createServerFn({ method: "POST" })
     )
   })
 
-export const onlinePayments = createServerFn({ method: "GET" }).handler(async () => ({ enabled: razorpayEnabled() }))
+export const onlinePayments = createServerFn({ method: "GET" }).handler(async () => {
+  const status = razorpayStatus()
+  return status === "ready" ? { enabled: true as const, reason: null } : { enabled: false as const, reason: RAZORPAY_OFF[status] }
+})
 
 export const startOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator(z.object({ shippingMethod: shippingMethodInput }))

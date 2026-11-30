@@ -88,7 +88,7 @@ async function home() {
   ])
   return `# Nimbu Mirchi
 
-Considered homeware: stoneware, linen, oak, glass and lighting for the everyday. Free standard shipping on orders over ${$(FREE_SHIPPING_THRESHOLD)}, 30-day returns.
+Indian homeware with a sense of humour: kansa and brass for the thali, terracotta for the rasoi, block-print cotton for the bed, diyas and lamps for the evening. Free standard shipping on orders over ${$(FREE_SHIPPING_THRESHOLD)}, 30-day returns.
 
 ## Shop by category
 
@@ -449,7 +449,7 @@ ${l.lines.map((i) => `- ${i.qty} x [${i.name}](/p/${i.productSlug}) (${Object.va
 
 ${a.fullName}, ${a.line1}${a.line2 ? `, ${a.line2}` : ""}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country}
 
-${l.status === "open" ? "The account owner pays on this page in a browser, with a card or the Mirchi wallet, or declines. Agents follow along with `wait_for_payment` (MCP) or `GET /api/v1/payment-links/{id}/wait`.\n\n" : ""}${FOOTER}
+${l.status === "open" ? "The account owner pays on this page in a browser, through Razorpay or with the Mirchi wallet, or declines. Agents follow along with `wait_for_payment` (MCP) or `GET /api/v1/payment-links/{id}/wait`.\n\n" : ""}${FOOTER}
 `)
 }
 

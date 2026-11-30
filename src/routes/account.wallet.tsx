@@ -1,24 +1,24 @@
 import { useState } from "react"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { PlusIcon, RobotIcon } from "@phosphor-icons/react"
-import { getWallet, topUpWallet } from "@/server/fns/wallet"
-import { listPaymentMethods } from "@/server/fns/account"
+import { getWallet, startTopUp, topUpWallet } from "@/server/fns/wallet"
+import { onlinePayments } from "@/server/fns/checkout"
 import { formatPrice } from "@/data/catalog"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/components/ui/cn"
 import { useToast } from "@/components/ui/toast"
-import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
-import { ChoiceCard, FieldError, FormError } from "@/components/commerce/panel"
-import { emptyCard, errMsg, formatDateTime, parseCard, type CardErrors } from "@/components/commerce/format"
+import { FieldError, FormError } from "@/components/commerce/panel"
+import { errMsg, formatDateTime } from "@/components/commerce/format"
+import { PaymentCancelled, loadRazorpay, openRazorpay } from "@/components/commerce/razorpay"
 import { AccountHeading, Empty, MoneyInput, SubHeading, rupeesToPaise } from "@/components/account/parts"
 import { pageHead } from "@/components/seo"
 
 export const Route = createFileRoute("/account/wallet")({
   loader: async () => {
-    const [wallet, cards] = await Promise.all([getWallet(), listPaymentMethods()])
-    return { wallet, cards }
+    const [wallet, online] = await Promise.all([getWallet(), onlinePayments()])
+    return { wallet, online }
   },
   head: () => pageHead({ title: "Wallet", description: "Your Nimbu Mirchi wallet balance and transaction history." }),
   component: Wallet,
@@ -30,7 +30,6 @@ function Wallet() {
   const data = Route.useLoaderData()
   const toast = useToast()
   const [wallet, setWallet] = useState(data.wallet)
-  const [cards, setCards] = useState(data.cards)
   const [open, setOpen] = useState(false)
 
   return (
@@ -90,12 +89,10 @@ function Wallet() {
         onClose={() => setOpen(false)}
         min={wallet.topupMin}
         max={wallet.topupMax}
-        cards={cards}
+        online={data.online}
         onDone={async (amount) => {
           setOpen(false)
-          const [w, c] = await Promise.all([getWallet(), listPaymentMethods()])
-          setWallet(w)
-          setCards(c)
+          setWallet(await getWallet())
           toast(`${formatPrice(amount)} added to your wallet.`)
         }}
       />
@@ -103,12 +100,9 @@ function Wallet() {
   )
 }
 
-function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onClose: () => void; min: number; max: number; cards: Array<{ id: string; brand: string; last4: string; expMonth: number; expYear: number }>; onDone: (amount: number) => void | Promise<void> }) {
+function TopUp({ open, onClose, min, max, online, onDone }: { open: boolean; onClose: () => void; min: number; max: number; online: { enabled: boolean; reason: string | null }; onDone: (amount: number) => void | Promise<void> }) {
   const [chip, setChip] = useState<number | "custom">(100000)
   const [custom, setCustom] = useState("")
-  const [cardChoice, setCardChoice] = useState<string>(cards[0]?.id ?? "new")
-  const [card, setCard] = useState(emptyCard)
-  const [cardErrors, setCardErrors] = useState<CardErrors>({})
   const [amountError, setAmountError] = useState<string>()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
@@ -121,24 +115,21 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
       setAmountError(`Enter an amount between ${formatPrice(min)} and ${formatPrice(max)}.`)
       return
     }
-    let payment: { type: "card"; paymentMethodId: string } | { type: "card"; card: NonNullable<ReturnType<typeof parseCard> & { ok: true }>["card"] }
-    if (cardChoice !== "new") payment = { type: "card", paymentMethodId: cardChoice }
-    else {
-      const parsed = parseCard(card)
-      if (!parsed.ok) {
-        setCardErrors(parsed.errors)
-        return
-      }
-      setCardErrors({})
-      payment = { type: "card", card: parsed.card }
-    }
     setPending(true)
+    let razorpay: Awaited<ReturnType<typeof openRazorpay>>
     try {
-      await topUpWallet({ data: { amount, payment } })
-      setCard(emptyCard)
+      const [started] = await Promise.all([startTopUp({ data: { amount } }), loadRazorpay()])
+      razorpay = await openRazorpay(started, "Wallet top-up", setError)
+    } catch (e) {
+      setError(e instanceof PaymentCancelled ? e.message : errMsg(e, "We couldn't start the payment. Please try again."))
+      setPending(false)
+      return
+    }
+    try {
+      await topUpWallet({ data: { amount, razorpay } })
       await onDone(amount)
     } catch (e) {
-      setError(errMsg(e, "We couldn't add those funds. Please try again."))
+      setError(errMsg(e, "Your payment went through but we couldn't add the funds. It will be refunded automatically."))
     }
     setPending(false)
   }
@@ -150,7 +141,7 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
     )
 
   return (
-    <Dialog open={open} onClose={onClose} title="Add funds" description="Top up your wallet with a card. Funds are available straight away.">
+    <Dialog open={open} onClose={onClose} title="Add funds" description="Pay through Razorpay with UPI, a card or netbanking. Funds are available straight away.">
       <div className="space-y-5">
         <FormError>{error}</FormError>
         <fieldset>
@@ -164,29 +155,16 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
           {chip === "custom" ? <MoneyInput className="mt-3" ariaLabel="Custom amount in rupees" placeholder="0" value={custom} onChange={setCustom} /> : null}
           <FieldError>{amountError}</FieldError>
         </fieldset>
-        <div>
-          <MirchiPayHeader className="mb-3" />
-          {cards.length ? (
-            <div className="mb-3 grid gap-2">
-              {cards.map((c) => (
-                <ChoiceCard key={c.id} name="topup-card" checked={cardChoice === c.id} onChange={() => setCardChoice(c.id)} className="p-3.5">
-                  <span className="flex items-baseline justify-between gap-3 text-[0.9375rem]">
-                    <span className="font-medium">{c.brand} ending {c.last4}</span>
-                    <span className="text-sm tabular-nums text-ink-2">{String(c.expMonth).padStart(2, "0")}/{String(c.expYear).slice(-2)}</span>
-                  </span>
-                </ChoiceCard>
-              ))}
-              <ChoiceCard name="topup-card" checked={cardChoice === "new"} onChange={() => setCardChoice("new")} className="p-3.5">
-                <span className="text-[0.9375rem] font-medium">Use a new card</span>
-              </ChoiceCard>
-            </div>
-          ) : null}
-          {cardChoice === "new" ? <CardForm value={card} onChange={setCard} errors={cardErrors} idPrefix="topup" /> : null}
-        </div>
+        {online.enabled ? null : (
+          <div className="rounded-2xl border border-dashed border-clay/40 bg-paper-2 p-4">
+            <p className="text-[0.9375rem] font-medium">Online payments aren&rsquo;t switched on</p>
+            <p className="mt-1 text-sm text-ink-2">{online.reason}</p>
+          </div>
+        )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={pending} onClick={submit}>
-            {pending ? "Adding funds…" : `Add ${chip === "custom" ? (rupeesToPaise(custom) && !Number.isNaN(rupeesToPaise(custom)) ? formatPrice(rupeesToPaise(custom)!) : "funds") : formatPrice(chip)}`}
+          <Button disabled={pending || !online.enabled} onClick={submit}>
+            {pending ? "Waiting for payment…" : `Add ${chip === "custom" ? (rupeesToPaise(custom) && !Number.isNaN(rupeesToPaise(custom)) ? formatPrice(rupeesToPaise(custom)!) : "funds") : formatPrice(chip)}`}
           </Button>
         </div>
       </div>

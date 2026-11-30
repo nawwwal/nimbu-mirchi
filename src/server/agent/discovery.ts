@@ -51,7 +51,7 @@ export function llmsFullTxt(origin: string) {
   const tool = (t: { name: string; description: string }) => `- \`${t.name}\`: ${t.description}`
   return `# Nimbu Mirchi — full guide for agents
 
-> Considered homeware shop. Everything below is how to find products and buy them without a browser.
+> Indian homeware shop. Everything below is how to find products and buy them without a browser.
 
 ## Ways in
 
@@ -81,7 +81,7 @@ export function llmsFullTxt(origin: string) {
 When the wallet balance is too low, or an order is over the agent's limit, the agent can hand the purchase to the account owner instead of failing. The errors for those cases say so.
 
 1. Fill the bag, then \`create_payment_link\` with an address and shipping method (REST: \`POST /api/v1/payment-links\` with \`{ "address": { "addressId": "..." }, "shippingMethod": "standard", "note": "..." }\`). The bag, address, shipping and totals are frozen into the link.
-2. Give the owner the returned URL (${origin}/pay/<id>). They must be signed in to the same account. They see the items, totals, your name and note, and pay with a card or their wallet, or decline. Your spending limits do not apply: the owner is paying. Links expire after 30 minutes.
+2. Give the owner the returned URL (${origin}/pay/<id>). They must be signed in to the same account. They see the items, totals, your name and note, and pay through Razorpay or with their wallet, or decline. Your spending limits do not apply: the owner is paying. Links expire after 30 minutes.
 3. Find out what happened, in whichever way your client supports:
    - **Long-poll** (works everywhere): \`wait_for_payment\` holds for up to 25 seconds (\`timeout_seconds\`, at most 30) and returns as soon as the link is paid, declined, cancelled or expired; when paid it includes the order. REST: \`GET /api/v1/payment-links/<id>/wait?timeout=25\`.
    - **MCP Tasks** (\`io.modelcontextprotocol/tasks\`, revision 2026-07-28): declare the extension in the request's \`_meta["io.modelcontextprotocol/clientCapabilities"].extensions\` and \`create_payment_link\` returns a task (\`resultType: "task"\`). Poll \`tasks/get\`: working while open, completed with the order as the tool result, failed (JSON-RPC error -32001 declined, -32002 expired), or cancelled. \`tasks/cancel\` cancels the link.

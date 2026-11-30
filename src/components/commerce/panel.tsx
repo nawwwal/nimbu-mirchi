@@ -35,7 +35,7 @@ export function PageHeader({ eyebrow, title, intro, action }: { eyebrow?: string
 export function FormError({ children }: { children?: ReactNode }) {
   if (!children) return null
   return (
-    <p role="alert" className="rounded-xl bg-clay-soft px-4 py-3 text-sm text-clay-dark">
+    <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
       {children}
     </p>
   )
@@ -44,7 +44,7 @@ export function FormError({ children }: { children?: ReactNode }) {
 export function FieldError({ children, id }: { children?: ReactNode; id?: string }) {
   if (!children) return null
   return (
-    <span id={id} role="alert" className="mt-1.5 block text-xs text-clay-dark">
+    <span id={id} role="alert" className="mt-1.5 block text-xs text-danger">
       {children}
     </span>
   )

@@ -10,7 +10,6 @@ import {
   SignOutIcon,
   UserIcon,
   WalletIcon,
-  CreditCardIcon,
 } from "@phosphor-icons/react"
 import { Container } from "@/components/ui/container"
 import { useSignOut } from "@/components/account/parts"
@@ -29,7 +28,6 @@ const nav = [
   { to: "/account", label: "Overview", icon: HouseSimpleIcon, exact: true },
   { to: "/account/orders", label: "Orders", icon: PackageIcon },
   { to: "/account/addresses", label: "Addresses", icon: MapPinIcon },
-  { to: "/account/payment", label: "Payment methods", icon: CreditCardIcon },
   { to: "/account/wallet", label: "Wallet", icon: WalletIcon },
   { to: "/account/agents", label: "Agents & API", icon: RobotIcon },
   { to: "/account/activity", label: "Activity", icon: PulseIcon },

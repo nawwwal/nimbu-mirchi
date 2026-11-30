@@ -63,20 +63,13 @@ export const addresses = sqliteTable(
   (t) => [index("addresses_user_idx").on(t.userId)]
 )
 
-export const paymentMethods = sqliteTable(
-  "payment_methods",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    brand: text("brand").notNull(),
-    last4: text("last4").notNull(),
-    expMonth: int("exp_month").notNull(),
-    expYear: int("exp_year").notNull(),
-    isDefault: int("is_default", { mode: "boolean" }).notNull().default(false),
-    createdAt: ts("created_at"),
-  },
-  (t) => [index("payment_methods_user_idx").on(t.userId)]
-)
+export const razorpayPayments = sqliteTable("razorpay_payments", {
+  paymentId: text("payment_id").primaryKey(),
+  userId: text("user_id").notNull(),
+  purpose: text("purpose").notNull(),
+  amount: int("amount").notNull(),
+  createdAt: ts("created_at"),
+})
 
 export const carts = sqliteTable(
   "carts",
@@ -369,7 +362,6 @@ export const activityLog = sqliteTable(
 export type User = typeof users.$inferSelect
 export type Session = typeof sessions.$inferSelect
 export type Address = typeof addresses.$inferSelect
-export type PaymentMethod = typeof paymentMethods.$inferSelect
 export type Order = typeof orders.$inferSelect
 export type OrderItem = typeof orderItems.$inferSelect
 

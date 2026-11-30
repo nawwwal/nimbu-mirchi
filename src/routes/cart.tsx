@@ -87,7 +87,7 @@ function CartPage() {
                     <p className="text-[0.9375rem] font-medium tabular-nums">{formatPrice(l.lineTotal)}</p>
                   </div>
                   {l.issue ? (
-                    <p role="alert" className="mt-2 inline-flex w-fit rounded-full bg-clay-soft px-3 py-1 text-sm text-clay-dark">{l.issue}</p>
+                    <p role="alert" className="mt-2 inline-flex w-fit rounded-full bg-danger-soft px-3 py-1 text-sm text-danger">{l.issue}</p>
                   ) : null}
                   <div className="mt-auto flex items-center justify-between gap-3 pt-3">
                     <QtyStepper
@@ -123,7 +123,7 @@ function CartPage() {
             <SummaryRow label="GST" value="Included" />
           </dl>
           {cart.hasIssues ? (
-            <p role="alert" className="mt-5 rounded-xl bg-clay-soft px-4 py-3 text-sm text-clay-dark">
+            <p role="alert" className="mt-5 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
               Some items need your attention before you can check out. Adjust the quantities above.
             </p>
           ) : null}
@@ -136,7 +136,7 @@ function CartPage() {
             Checkout
           </Link>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> Secure checkout by Mirchi Pay
+            <LockSimpleIcon size={13} /> Secure checkout by Razorpay
           </p>
         </aside>
       </div>

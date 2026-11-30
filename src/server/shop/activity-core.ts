@@ -173,12 +173,10 @@ const ROUTES: RouteDef[] = [
   { method: "POST", template: "/api/v1/orders/{order_number}/cancel", op: "cancel_order" },
   { method: "POST", template: "/api/v1/orders/{order_number}/refund-request", op: "request_refund" },
   { method: "GET", template: "/api/v1/wallet", op: "get_wallet" },
-  { method: "POST", template: "/api/v1/wallet/topup", op: "top_up_wallet" },
   { method: "GET", template: "/api/v1/addresses", op: "list_addresses" },
   { method: "POST", template: "/api/v1/addresses", op: "add_address" },
   { method: "PATCH", template: "/api/v1/addresses/{id}", op: "update_address" },
   { method: "DELETE", template: "/api/v1/addresses/{id}", op: "delete_address" },
-  { method: "GET", template: "/api/v1/payment-methods", op: "list_payment_methods" },
   { method: "GET", template: "/api/v1/payment-links", op: "list_payment_links" },
   { method: "POST", template: "/api/v1/payment-links", op: "create_payment_link" },
   { method: "GET", template: "/api/v1/payment-links/{payment_link_id}", op: "get_payment_link" },
@@ -351,8 +349,6 @@ export function summarize(op: string, ctx: SummaryContext): string {
       return "Updated a saved address"
     case "delete_address":
       return "Removed a saved address"
-    case "list_payment_methods":
-      return "Listed saved cards"
     case "checkout": {
       const number = str(d?.number)
       const total = money(d?.total)

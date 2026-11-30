@@ -224,7 +224,7 @@ function OrderPage() {
         </aside>
       </div>
 
-      <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel this order?" description={`Order ${order.number} will be cancelled and your ${order.paidWith === "wallet" ? "wallet will be credited" : "card refunded"} in full.`}>
+      <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel this order?" description={`Order ${order.number} will be cancelled and your ${order.paidWith === "wallet" ? "wallet will be credited" : "payment refunded through Razorpay"} in full.`}>
         <div className="space-y-4">
           <FormError>{error}</FormError>
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

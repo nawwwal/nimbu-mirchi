@@ -24,7 +24,6 @@ import {
 } from "./money"
 import { afterEvents, eventInsert } from "./events"
 import { toOrderView, type OrderView } from "./orders"
-import { chargeCardPayment, paymentProcessingDelay } from "./pay"
 import { refundRazorpayPayment, verifyRazorpayPayment } from "./razorpay"
 import type { CheckoutInput, PaymentInput } from "./schemas"
 import { isAgent, type Actor, type ShippingAddress, type Via } from "./types"
@@ -98,8 +97,10 @@ export interface SettleOrderInput {
   /** Runs after payment is taken and before anything is written; throw to abort (the money is returned). */
   beforeCommit?: () => Promise<void>
   /** Extra statements for the same batch as the order, for example marking a payment link as paid. */
-  extra?: (o: { orderId: string; number: string; now: number; paidWith: "card" | "wallet" }) => BatchItem<"sqlite">[]
+  extra?: (o: { orderId: string; number: string; now: number; paidWith: "razorpay" | "wallet" }) => BatchItem<"sqlite">[]
 }
+
+const walletDelay = () => new Promise<void>((resolve) => setTimeout(resolve, 3000 + Math.floor(Math.random() * 1000)))
 
 export const PAYMENT_LINK_HINT =
   " You can ask the account owner to pay instead: create a payment link with create_payment_link."
@@ -114,11 +115,12 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
 
   // Payment.
   let card: { brand: string; last4: string } | null = null
+  let razorpayPaymentId: string | null = null
   let balanceAfter = 0
   const payWallet = input.payment.type === "wallet"
   if (input.payment.type === "wallet") {
     if (agent) await assertAgentMayPurchase(actor, total)
-    await paymentProcessingDelay()
+    await walletDelay()
     const w = await ensureWallet(actor.userId)
     const debited = await db
       .update(wallets)
@@ -128,22 +130,21 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
     if (!debited.length)
       throw new ShopError(
         "insufficient_funds",
-        `Your wallet balance (${formatMoney(w.balance)}) isn't enough for this order (${formatMoney(total)}). Add funds to your wallet or pay with a card.` +
+        `Your wallet balance (${formatMoney(w.balance)}) isn't enough for this order (${formatMoney(total)}). Add funds to your wallet or pay online.` +
           (agent ? PAYMENT_LINK_HINT : "")
       )
     balanceAfter = debited[0]!.balance
-  } else if (input.payment.type === "razorpay") {
-    const paid = await verifyRazorpayPayment(input.payment.razorpay, total)
-    card = { brand: paid.brand, last4: paid.reference }
   } else {
-    card = await chargeCardPayment(actor.userId, input.payment)
+    const paid = await verifyRazorpayPayment(input.payment.razorpay, total, { userId: actor.userId, purpose: "order" })
+    card = { brand: paid.brand, last4: paid.reference }
+    razorpayPaymentId = paid.paymentId
   }
 
   // Record everything in one batch. If it fails after a wallet debit, give the money back.
   const orderId = newId()
   const number = await newOrderNumber()
   const now = Date.now()
-  const paidWith = payWallet ? "wallet" : "card"
+  const paidWith = payWallet ? "wallet" : "razorpay"
   try {
     await input.beforeCommit?.()
     // Only remember a new address once payment has gone through.
@@ -224,7 +225,7 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
         .update(wallets)
         .set({ balance: sql`${wallets.balance} + ${total}` })
         .where(eq(wallets.userId, actor.userId))
-    if (input.payment.type === "razorpay" && card) await refundRazorpayPayment(card.last4, total).catch(() => {})
+    if (razorpayPaymentId) await refundRazorpayPayment(razorpayPaymentId, total)
     throw err
   }
 

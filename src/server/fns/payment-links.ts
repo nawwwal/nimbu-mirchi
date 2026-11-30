@@ -4,7 +4,7 @@ import { requireWebUser } from "../http/fn"
 import { formatMoney } from "../shop/money"
 import { tracked } from "../shop/activity"
 import * as links from "../shop/payment-links"
-import { listPaymentMethods } from "../shop/account"
+import { createRazorpayOrder } from "../shop/razorpay"
 import { getWallet } from "../shop/wallet"
 import { ShopError } from "../shop/errors"
 import { paymentInput } from "../shop/schemas"
@@ -18,13 +18,23 @@ export const getPaymentRequest = createServerFn({ method: "GET" })
     const { user } = await requireWebUser()
     try {
       const link = await links.getPaymentLink(user.id, data.id)
-      const [cards, wallet] = await Promise.all([listPaymentMethods(user.id), getWallet(user.id, 1)])
-      return { state: "found" as const, link, cards, walletBalance: wallet.balance }
+      const wallet = await getWallet(user.id, 1)
+      return { state: "found" as const, link, walletBalance: wallet.balance }
     } catch (e) {
       if (!(e instanceof ShopError && e.code === "not_found")) throw e
       if (await links.paymentLinkExists(data.id)) return { state: "other_account" as const }
       return { state: "not_found" as const }
     }
+  })
+
+export const startPaymentRequest = createServerFn({ method: "POST" })
+  .inputValidator(idInput)
+  .handler(async ({ data }) => {
+    const { user } = await requireWebUser()
+    const link = await links.getPaymentLink(user.id, data.id)
+    if (link.status !== "open") throw new ShopError("conflict", "This payment request is no longer waiting for payment.")
+    const order = await createRazorpayOrder(link.total, `nm-link-${Date.now()}`, { customer: user.email, paymentLink: link.id })
+    return { ...order, name: user.name, email: user.email }
   })
 
 export const payPaymentRequest = createServerFn({ method: "POST" })

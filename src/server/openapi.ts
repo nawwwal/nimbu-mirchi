@@ -47,7 +47,7 @@ export function buildOpenApi(origin: string): Obj {
         "",
         "**Paying as an agent.** Orders placed with an API key are paid from the owner's Mirchi wallet (`payment: { \"type\": \"wallet\" }`). The owner can set a per-order and a monthly spending limit for each key; an order over a limit is refused with `limit_exceeded` (403) and the message names the limit.",
         "",
-        "**Asking the owner to pay.** When the wallet is short or an order is over a limit, `POST /api/v1/payment-links` freezes the cart, address and shipping into a link (`/pay/{id}`) the owner opens signed in and pays with a card or the wallet, or declines. `GET /api/v1/payment-links/{id}/wait` long-polls (up to 30 seconds) and returns the moment it is resolved; `GET /api/v1/events` lists `payment_link.*` and `order.*` events with a cursor; an optional `callbackUrl` gets one signed Standard Webhooks POST when the link is resolved. Links expire after 30 minutes.",
+        "**Asking the owner to pay.** When the wallet is short or an order is over a limit, `POST /api/v1/payment-links` freezes the cart, address and shipping into a link (`/pay/{id}`) the owner opens signed in and pays through Razorpay or with the wallet, or declines. `GET /api/v1/payment-links/{id}/wait` long-polls (up to 30 seconds) and returns the moment it is resolved; `GET /api/v1/events` lists `payment_link.*` and `order.*` events with a cursor; an optional `callbackUrl` gets one signed Standard Webhooks POST when the link is resolved. Links expire after 30 minutes.",
         "",
         "**Typical flow:** search products, `POST /api/v1/cart/items`, `POST /api/v1/checkout/quote` to see shipping and tax, then `POST /api/v1/checkout`.",
         "",
@@ -60,7 +60,7 @@ export function buildOpenApi(origin: string): Obj {
       { name: "Cart", description: "The cart for the signed-in customer, or the guest cart held in the `pb_cart` cookie." },
       { name: "Checkout", description: "Quote and place orders." },
       { name: "Orders", description: "Order history, cancellation and refund requests." },
-      { name: "Wallet", description: "Store balance used to pay for orders without entering a card." },
+      { name: "Wallet", description: "Store balance used to pay for orders without paying online each time." },
       { name: "Payment links", description: "Ask the account owner to pay for a bag, and find out when they do." },
       { name: "Events", description: "The account's event log (payment links and orders), read with a cursor." },
       { name: "Activity", description: "A timeline of what agents, API keys and the owner did on the account." },
@@ -227,23 +227,18 @@ export function buildOpenApi(origin: string): Obj {
             isDefault: { type: "boolean" },
           },
         },
-        Card: {
-          type: "object",
-          required: ["number", "expMonth", "expYear", "cvc"],
-          properties: {
-            number: { type: "string", description: "Card number. Spaces are fine." },
-            expMonth: { type: "integer", minimum: 1, maximum: 12 },
-            expYear: { type: "integer", description: "Four digits, e.g. 2030." },
-            cvc: { type: "string", description: "Three digits." },
-            save: { type: "boolean", description: "Keep the card (brand, last four, expiry only) for next time." },
-          },
-        },
         Payment: {
-          description: "How to pay. Agents (API keys) must use the wallet.",
+          description: "How to pay. Agents (API keys) must use the wallet. People pay online through Razorpay Checkout on the website; `razorpay` carries the ids and signature Checkout returns, and only works for a Razorpay order the store created for this cart.",
           oneOf: [
             { type: "object", required: ["type"], properties: { type: { const: "wallet" } } },
-            { type: "object", required: ["type", "card"], properties: { type: { const: "card" }, card: ref("Card") } },
-            { type: "object", required: ["type", "paymentMethodId"], properties: { type: { const: "card" }, paymentMethodId: { type: "string" } } },
+            {
+              type: "object",
+              required: ["type", "razorpay"],
+              properties: {
+                type: { const: "razorpay" },
+                razorpay: { type: "object", required: ["orderId", "paymentId", "signature"], properties: { orderId: { type: "string" }, paymentId: { type: "string" }, signature: { type: "string" } } },
+              },
+            },
           ],
         },
         OrderItem: {
@@ -273,8 +268,8 @@ export function buildOpenApi(origin: string): Obj {
             shippingCost: money,
             tax: money,
             total: money,
-            paidWith: { type: "string", enum: ["card", "wallet"] },
-            payment: { type: "string", description: "Human-readable, e.g. \"Visa •••• 4242\" or \"Mirchi wallet\"." },
+            paidWith: { type: "string", enum: ["razorpay", "wallet"] },
+            payment: { type: "string", description: "Human-readable, e.g. \"Razorpay UPI\" or \"Mirchi wallet\"." },
             placedVia: { type: "string", enum: ["web", "api", "mcp", "webmcp"] },
             clientName: { type: ["string", "null"], description: "Name of the agent or API key that placed the order." },
             shippingAddress: ref("Address"),
@@ -492,7 +487,7 @@ export function buildOpenApi(origin: string): Obj {
           operationId: "placeOrder",
           summary: "Place an order from the cart",
           description:
-            "Places the signed-in customer's cart as an order. Choose a saved address (`addressId`) or give a new one. Pay with the wallet, a new card, or a saved card. Agents using an API key must pay with the wallet, and the owner's per-order and monthly limits for that key apply.\n\nPossible failures: 402 `payment_declined` (message says why, e.g. \"Your card was declined.\"), 402 `insufficient_funds` (wallet balance too low), 403 `limit_exceeded` (agent spending limit; message names the limit), 409 `out_of_stock`.",
+            "Places the signed-in customer's cart as an order. Choose a saved address (`addressId`) or give a new one. Pay with the wallet, or through Razorpay Checkout on the website. Agents using an API key must pay with the wallet, and the owner's per-order and monthly limits for that key apply.\n\nPossible failures: 402 `payment_declined` (Razorpay could not confirm the payment; the message says why), 402 `insufficient_funds` (wallet balance too low), 403 `limit_exceeded` (agent spending limit; message names the limit), 409 `out_of_stock`.",
           security: auth,
           requestBody: body({
             type: "object",
@@ -544,7 +539,7 @@ export function buildOpenApi(origin: string): Obj {
           tags: ["Orders"],
           operationId: "cancelOrder",
           summary: "Cancel an order that hasn't shipped",
-          description: "Allowed while the status is `paid` or `processing`. Wallet payments are credited back to the wallet immediately; card payments are marked as refunded to the original card (`refundedTo`).",
+          description: "Allowed while the status is `paid` or `processing`. Wallet payments are credited back to the wallet immediately; Razorpay payments are refunded through Razorpay to the original method (`refundedTo`).",
           security: auth,
           parameters: [param("number", "Order number.")],
           responses: { "200": res("The cancelled order.", ref("Order")), "401": e401, "404": err("No such order."), "409": err("The order has already shipped or was cancelled.") },
@@ -583,7 +578,7 @@ export function buildOpenApi(origin: string): Obj {
           operationId: "createPaymentLink",
           summary: "Ask the account owner to pay for the cart",
           description:
-            "Freezes the current cart, a delivery address and a shipping method into a payment link. Share `url` with the account owner; they pay with a card or their wallet while signed in, or decline. Spending limits for the key do not apply, because the owner pays. The cart is not changed until it is paid (the paid items are then removed). Expires after 30 minutes. With `callbackUrl` (https, publicly reachable) you get one POST when the link is resolved, signed with Standard Webhooks headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) and a body `{ type, timestamp, data }`; `callbackSecret` (`whsec_...`) is generated when omitted and returned once. Needs an API key with purchase access.",
+            "Freezes the current cart, a delivery address and a shipping method into a payment link. Share `url` with the account owner; they pay through Razorpay or with their wallet while signed in, or decline. Spending limits for the key do not apply, because the owner pays. The cart is not changed until it is paid (the paid items are then removed). Expires after 30 minutes. With `callbackUrl` (https, publicly reachable) you get one POST when the link is resolved, signed with Standard Webhooks headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) and a body `{ type, timestamp, data }`; `callbackSecret` (`whsec_...`) is generated when omitted and returned once. Needs an API key with purchase access.",
           security: auth,
           requestBody: body({
             type: "object",
@@ -703,29 +698,6 @@ export function buildOpenApi(origin: string): Obj {
           responses: { "200": res("The wallet.", ref("Wallet")), "401": e401 },
         },
       },
-      "/api/v1/wallet/topup": {
-        post: {
-          tags: ["Wallet"],
-          operationId: "topUpWallet",
-          summary: "Add funds to the wallet with a card",
-          description: "Between ₹100 and ₹50,000 (amounts in paise). Not available to agents: only the account owner funds the wallet.",
-          security: auth,
-          requestBody: body({
-            type: "object",
-            required: ["amount", "payment"],
-            properties: {
-              amount: { type: "integer", minimum: 1000, maximum: 100000 },
-              payment: {
-                oneOf: [
-                  { type: "object", required: ["type", "card"], properties: { type: { const: "card" }, card: ref("Card") } },
-                  { type: "object", required: ["type", "paymentMethodId"], properties: { type: { const: "card" }, paymentMethodId: { type: "string" } } },
-                ],
-              },
-            },
-          }),
-          responses: { "201": res("The updated wallet.", ref("Wallet")), "400": err("Amount out of range."), "401": e401, "402": err("Card declined."), "403": err("Agents can't add funds.") },
-        },
-      },
       "/api/v1/addresses": {
         get: { tags: ["Account"], operationId: "listAddresses", summary: "List saved shipping addresses", security: auth, responses: { "200": res("Addresses.", list(ref("Address"))), "401": e401 } },
         post: {
@@ -754,16 +726,6 @@ export function buildOpenApi(origin: string): Obj {
           security: auth,
           parameters: [param("id", "Address id.")],
           responses: { "200": res("Deleted."), "404": err("No such address.") },
-        },
-      },
-      "/api/v1/payment-methods": {
-        get: {
-          tags: ["Account"],
-          operationId: "listPaymentMethods",
-          summary: "List saved cards",
-          description: "Only brand, last four digits and expiry are ever stored.",
-          security: auth,
-          responses: { "200": res("Saved cards.", list({ type: "object" })), "401": e401 },
         },
       },
       "/api/v1/me": {

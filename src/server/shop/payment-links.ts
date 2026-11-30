@@ -16,7 +16,7 @@ import { checkCallbackUrl, generateWebhookSecret, parseWebhookSecret } from "./w
 
 /**
  * Payment links: an agent snapshots its bag, delivery address and shipping method and asks the
- * account owner to pay. The owner opens /pay/<id>, signed in as that account, and pays with a card
+ * account owner to pay. The owner opens /pay/<id>, signed in as that account, and pays through Razorpay
  * or the wallet (the agent's spending limits do not apply: a person is paying), or declines.
  * Links stay open for 30 minutes. Every change is an event (payment_link.*), which drives
  * `wait_for_payment`, MCP Tasks, MCP Events and the REST `callback_url`.
@@ -283,7 +283,7 @@ export async function declinePaymentLink(userId: string, id: string) {
 }
 
 /**
- * The account owner pays. Runs through the same settlement as checkout (Mirchi Pay delay, wallet
+ * The account owner pays. Runs through the same settlement as checkout (Razorpay verification, wallet
  * debit, stock, order record) as the owner, so agent limits don't apply. The order is labelled with
  * the agent that asked, and the paid items are taken out of the bag.
  */

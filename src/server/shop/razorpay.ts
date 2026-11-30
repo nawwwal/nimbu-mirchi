@@ -1,4 +1,6 @@
 import { env } from "cloudflare:workers"
+import { db } from "@/db"
+import { razorpayPayments } from "@/db/schema"
 import { ShopError } from "./errors"
 
 const API = "https://api.razorpay.com/v1"
@@ -8,21 +10,28 @@ interface RazorpayKeys {
   keySecret: string
 }
 
-function keys(): RazorpayKeys | null {
+export type RazorpayStatus = "ready" | "missing" | "live_key"
+
+function read() {
   const vars = env as unknown as Record<string, string | undefined>
-  const keyId = vars.RAZORPAY_KEY_ID?.trim()
-  const keySecret = vars.RAZORPAY_KEY_SECRET?.trim()
-  if (!keyId || !keySecret) return null
-  if (!keyId.startsWith("rzp_test_")) return null
-  return { keyId, keySecret }
+  return { keyId: vars.RAZORPAY_KEY_ID?.trim() ?? "", keySecret: vars.RAZORPAY_KEY_SECRET?.trim() ?? "" }
 }
 
-export const razorpayEnabled = () => keys() !== null
+export function razorpayStatus(): RazorpayStatus {
+  const { keyId, keySecret } = read()
+  if (!keyId || !keySecret) return "missing"
+  return keyId.startsWith("rzp_test_") ? "ready" : "live_key"
+}
 
-function requireKeys() {
-  const k = keys()
-  if (!k) throw new ShopError("invalid_request", "Online payments are not available right now. Pay from your wallet or with a saved card.")
-  return k
+export const RAZORPAY_OFF: Record<Exclude<RazorpayStatus, "ready">, string> = {
+  missing: "Card and UPI payments are off: Razorpay test keys are not set.",
+  live_key: "Card and UPI payments are off: only Razorpay test keys (rzp_test_…) are accepted.",
+}
+
+function requireKeys(): RazorpayKeys {
+  const status = razorpayStatus()
+  if (status !== "ready") throw new ShopError("invalid_request", RAZORPAY_OFF[status])
+  return read()
 }
 
 async function call<T>(k: RazorpayKeys, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
@@ -81,7 +90,7 @@ interface RazorpayPayment {
 
 const METHOD_LABEL: Record<string, string> = { upi: "UPI", card: "card", netbanking: "netbanking", wallet: "wallet", emi: "EMI", paylater: "Pay Later" }
 
-export async function verifyRazorpayPayment(proof: RazorpayProof, expectedAmount: number) {
+export async function verifyRazorpayPayment(proof: RazorpayProof, expectedAmount: number, use: { userId: string; purpose: "order" | "topup" }) {
   const k = requireKeys()
   const expected = await hmacHex(k.keySecret, `${proof.orderId}|${proof.paymentId}`)
   if (expected !== proof.signature)
@@ -93,14 +102,21 @@ export async function verifyRazorpayPayment(proof: RazorpayProof, expectedAmount
     throw new ShopError("payment_declined", "Your bag changed while you were paying, so the amounts no longer match. If money left your account, it will be refunded automatically.")
   if (p.status === "authorized") await call(k, "POST", `/payments/${encodeURIComponent(p.id)}/capture`, { amount: p.amount, currency: "INR" })
   else if (p.status !== "captured") throw new ShopError("payment_declined", `Razorpay reports this payment as ${p.status}.`)
+  const claimed = await db
+    .insert(razorpayPayments)
+    .values({ paymentId: p.id, userId: use.userId, purpose: use.purpose, amount: p.amount })
+    .onConflictDoNothing()
+    .returning({ paymentId: razorpayPayments.paymentId })
+  if (!claimed.length) throw new ShopError("conflict", "This payment has already been used.")
   const method = METHOD_LABEL[p.method] ?? p.method
   const detail = p.card?.last4 ? `${p.card.network ?? "Card"} ${p.card.last4}` : p.vpa ?? p.bank ?? p.wallet ?? ""
   return { brand: `Razorpay ${method}`, reference: detail ? `${detail} · ${p.id}` : p.id, paymentId: p.id }
 }
 
-export async function refundRazorpayPayment(reference: string, amount: number) {
-  const paymentId = /pay_[A-Za-z0-9]+/.exec(reference)?.[0]
-  if (!paymentId) throw new ShopError("conflict", "We couldn't find the Razorpay payment for this order.")
-  const k = requireKeys()
-  await call(k, "POST", `/payments/${paymentId}/refund`, { amount })
+export async function refundRazorpayPayment(paymentId: string, amount: number) {
+  try {
+    await call(requireKeys(), "POST", `/payments/${encodeURIComponent(paymentId)}/refund`, { amount, speed: "normal" })
+  } catch {
+    throw new ShopError("conflict", `Your payment ${paymentId} went through but we couldn't finish, and the automatic refund failed too. Contact the store with this payment id.`)
+  }
 }

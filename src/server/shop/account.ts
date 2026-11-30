@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm"
 import { db } from "@/db"
-import { addresses, paymentMethods } from "@/db/schema"
+import { addresses } from "@/db/schema"
 import { newId, ShopError } from "./errors"
 import type { Address, ShippingAddress } from "./types"
 
@@ -77,58 +77,4 @@ export async function setDefaultAddress(userId: string, id: string) {
   await db.update(addresses).set({ isDefault: false }).where(eq(addresses.userId, userId))
   await db.update(addresses).set({ isDefault: true }).where(eq(addresses.id, id))
   return listAddresses(userId)
-}
-
-/* --------------------------- Saved cards --------------------------- */
-
-export interface SavedCard {
-  id: string
-  brand: string
-  last4: string
-  expMonth: number
-  expYear: number
-  isDefault: boolean
-}
-
-const toCard = (p: typeof paymentMethods.$inferSelect): SavedCard => ({
-  id: p.id,
-  brand: p.brand,
-  last4: p.last4,
-  expMonth: p.expMonth,
-  expYear: p.expYear,
-  isDefault: p.isDefault,
-})
-
-export async function listPaymentMethods(userId: string) {
-  const rows = await db.select().from(paymentMethods).where(eq(paymentMethods.userId, userId)).all()
-  return rows
-    .sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || a.createdAt - b.createdAt)
-    .map(toCard)
-}
-
-export async function deletePaymentMethod(userId: string, id: string) {
-  const p = await db
-    .select()
-    .from(paymentMethods)
-    .where(and(eq(paymentMethods.id, id), eq(paymentMethods.userId, userId)))
-    .get()
-  if (!p) throw new ShopError("not_found", "That card couldn't be found.")
-  await db.delete(paymentMethods).where(eq(paymentMethods.id, id))
-  if (p.isDefault) {
-    const next = (await listPaymentMethods(userId))[0]
-    if (next) await db.update(paymentMethods).set({ isDefault: true }).where(eq(paymentMethods.id, next.id))
-  }
-  return { ok: true as const }
-}
-
-export async function setDefaultPaymentMethod(userId: string, id: string) {
-  const p = await db
-    .select()
-    .from(paymentMethods)
-    .where(and(eq(paymentMethods.id, id), eq(paymentMethods.userId, userId)))
-    .get()
-  if (!p) throw new ShopError("not_found", "That card couldn't be found.")
-  await db.update(paymentMethods).set({ isDefault: false }).where(eq(paymentMethods.userId, userId))
-  await db.update(paymentMethods).set({ isDefault: true }).where(eq(paymentMethods.id, id))
-  return listPaymentMethods(userId)
 }

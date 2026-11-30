@@ -20,19 +20,6 @@ export const addressInput = z.object({
 })
 export type AddressInput = z.infer<typeof addressInput>
 
-export const cardInput = z.object({
-  number: z.string().min(8).max(32),
-  expMonth: z.number().int().min(1).max(12),
-  expYear: z.number().int().min(0).max(2100),
-  cvc: z.string().min(3).max(4),
-  save: z.boolean().optional(),
-})
-
-export const cardPayment = z.union([
-  z.object({ type: z.literal("card"), card: cardInput }),
-  z.object({ type: z.literal("card"), paymentMethodId: z.string().min(1) }),
-])
-
 export const razorpayProof = z.object({
   orderId: z.string().min(1).max(64),
   paymentId: z.string().min(1).max(64),
@@ -40,8 +27,6 @@ export const razorpayProof = z.object({
 })
 
 export const paymentInput = z.union([
-  z.object({ type: z.literal("card"), card: cardInput }),
-  z.object({ type: z.literal("card"), paymentMethodId: z.string().min(1) }),
   z.object({ type: z.literal("wallet") }),
   z.object({ type: z.literal("razorpay"), razorpay: razorpayProof }),
 ])
@@ -92,7 +77,7 @@ export const skuQty = z.object({
 export const topUpInput = z.object({
   /** Paise, ₹100 to ₹50,000. */
   amount: z.number().int().min(10000).max(5000000),
-  payment: cardPayment,
+  razorpay: razorpayProof,
 })
 
 export const refundRequestInput = z.object({

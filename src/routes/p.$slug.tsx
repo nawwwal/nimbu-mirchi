@@ -204,7 +204,7 @@ function ProductPage() {
             </Button>
           </div>
           {error ? (
-            <p role="alert" className="mt-3 text-sm text-clay-dark">{error}</p>
+            <p role="alert" className="mt-3 text-sm text-danger">{error}</p>
           ) : null}
 
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
