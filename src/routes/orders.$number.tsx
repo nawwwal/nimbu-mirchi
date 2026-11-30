@@ -195,7 +195,7 @@ function OrderPage() {
             <dl className="mt-5 space-y-3">
               <SummaryRow label="Subtotal" value={formatPrice(order.subtotal)} />
               <SummaryRow label={order.shippingMethod.label} value={order.shippingCost === 0 ? "Free" : formatPrice(order.shippingCost)} tone={order.shippingCost === 0 ? "moss" : undefined} />
-              <SummaryRow label="Tax" value={formatPrice(order.tax)} />
+              <SummaryRow label="GST (included)" value={formatPrice(order.tax)} />
               <SummaryRow label="Total" value={formatPrice(order.total)} strong className="border-t border-line pt-4" />
             </dl>
             <p className="mt-4 text-sm text-ink-2">Paid with {order.payment}</p>

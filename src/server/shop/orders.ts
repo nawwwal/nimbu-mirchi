@@ -9,6 +9,7 @@ import {
   wallets,
 } from "@/db/schema"
 import { newId, ShopError } from "./errors"
+import { refundRazorpayPayment } from "./razorpay"
 import { afterEvents, eventInsert } from "./events"
 import { ensureWallet } from "./wallet"
 import type { Actor, ShippingAddress } from "./types"
@@ -66,6 +67,12 @@ export const SHIPPING_LABELS: Record<string, string> = {
 
 const iso = (ms: number) => new Date(ms).toISOString()
 
+function paymentLabel(o: { paidWith: string; cardBrand: string | null; cardLast4: string | null }) {
+  if (o.paidWith === "wallet") return "Mirchi wallet"
+  if (o.cardBrand?.startsWith("Razorpay")) return `${o.cardBrand} · ${o.cardLast4}`
+  return `${o.cardBrand} •••• ${o.cardLast4}`
+}
+
 export async function toOrderView(row: OrderRow) {
   const r = await syncStatus(row)
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, r.id)).all()
@@ -92,7 +99,7 @@ export async function toOrderView(row: OrderRow) {
     tax: r.tax,
     total: r.total,
     paidWith: r.paidWith as "card" | "wallet",
-    payment: r.paidWith === "wallet" ? "Mirchi wallet" : `${r.cardBrand} •••• ${r.cardLast4}`,
+    payment: paymentLabel(r),
     placedVia: r.placedVia as Actor["via"],
     clientName: r.clientName,
     shippingAddress: r.shippingAddress as ShippingAddress,
@@ -149,8 +156,8 @@ export async function cancelOrder(actor: Actor, number: string) {
     )
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, o.id)).all()
   const now = Date.now()
-  const refundedTo =
-    o.paidWith === "wallet" ? "Mirchi wallet" : `${o.cardBrand} •••• ${o.cardLast4}`
+  const refundedTo = paymentLabel(o)
+  if (o.cardBrand?.startsWith("Razorpay")) await refundRazorpayPayment(o.cardLast4 ?? "", o.total)
   const claimed = await db
     .update(orders)
     .set({ status: "cancelled", refundedTo, updatedAt: now })

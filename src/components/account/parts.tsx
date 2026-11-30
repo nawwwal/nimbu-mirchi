@@ -80,23 +80,22 @@ export function CopyButton({ value, label = "Copy", className }: { value: string
   )
 }
 
-/** Dollar amount input. Value is a string of dollars; use `dollarsToCents`. */
 export function MoneyInput({ value, onChange, id, placeholder, ariaLabel, className }: { value: string; onChange: (v: string) => void; id?: string; placeholder?: string; ariaLabel?: string; className?: string }) {
   return (
     <div className={cn("relative", className)}>
-      <span aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">$</span>
+      <span aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">₹</span>
       <Input id={id} inputMode="decimal" aria-label={ariaLabel} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value.replace(/[^0-9.]/g, "").slice(0, 9))} className="pl-7 tabular-nums" />
     </div>
   )
 }
 
-export function dollarsToCents(v: string): number | null {
+export function rupeesToPaise(v: string): number | null {
   if (v.trim() === "") return null
   const n = Number(v)
   if (!Number.isFinite(n) || n < 0) return NaN
   return Math.round(n * 100)
 }
-export function centsToDollars(c: number | null) {
+export function paiseToRupees(c: number | null) {
   if (c == null) return ""
   return (c / 100).toFixed(c % 100 === 0 ? 0 : 2)
 }

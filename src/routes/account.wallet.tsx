@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/toast"
 import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { ChoiceCard, FieldError, FormError } from "@/components/commerce/panel"
 import { emptyCard, errMsg, formatDateTime, parseCard, type CardErrors } from "@/components/commerce/format"
-import { AccountHeading, Empty, MoneyInput, SubHeading, dollarsToCents } from "@/components/account/parts"
+import { AccountHeading, Empty, MoneyInput, SubHeading, rupeesToPaise } from "@/components/account/parts"
 import { pageHead } from "@/components/seo"
 
 export const Route = createFileRoute("/account/wallet")({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/account/wallet")({
   component: Wallet,
 })
 
-const CHIPS = [2500, 5000, 10000, 25000]
+const CHIPS = [50000, 100000, 250000, 500000]
 
 function Wallet() {
   const data = Route.useLoaderData()
@@ -104,7 +104,7 @@ function Wallet() {
 }
 
 function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onClose: () => void; min: number; max: number; cards: Array<{ id: string; brand: string; last4: string; expMonth: number; expYear: number }>; onDone: (amount: number) => void | Promise<void> }) {
-  const [chip, setChip] = useState<number | "custom">(5000)
+  const [chip, setChip] = useState<number | "custom">(100000)
   const [custom, setCustom] = useState("")
   const [cardChoice, setCardChoice] = useState<string>(cards[0]?.id ?? "new")
   const [card, setCard] = useState(emptyCard)
@@ -116,7 +116,7 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
   async function submit() {
     setError(undefined)
     setAmountError(undefined)
-    const amount = chip === "custom" ? dollarsToCents(custom) : chip
+    const amount = chip === "custom" ? rupeesToPaise(custom) : chip
     if (amount == null || Number.isNaN(amount) || amount < min || amount > max) {
       setAmountError(`Enter an amount between ${formatPrice(min)} and ${formatPrice(max)}.`)
       return
@@ -161,7 +161,7 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
             ))}
             <button type="button" aria-pressed={chip === "custom"} onClick={() => setChip("custom")} className={chipClass(chip === "custom")}>Custom</button>
           </div>
-          {chip === "custom" ? <MoneyInput className="mt-3" ariaLabel="Custom amount in dollars" placeholder="0.00" value={custom} onChange={setCustom} /> : null}
+          {chip === "custom" ? <MoneyInput className="mt-3" ariaLabel="Custom amount in rupees" placeholder="0" value={custom} onChange={setCustom} /> : null}
           <FieldError>{amountError}</FieldError>
         </fieldset>
         <div>
@@ -186,7 +186,7 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button disabled={pending} onClick={submit}>
-            {pending ? "Adding funds…" : `Add ${chip === "custom" ? (dollarsToCents(custom) && !Number.isNaN(dollarsToCents(custom)) ? formatPrice(dollarsToCents(custom)!) : "funds") : formatPrice(chip)}`}
+            {pending ? "Adding funds…" : `Add ${chip === "custom" ? (rupeesToPaise(custom) && !Number.isNaN(rupeesToPaise(custom)) ? formatPrice(rupeesToPaise(custom)!) : "funds") : formatPrice(chip)}`}
           </Button>
         </div>
       </div>

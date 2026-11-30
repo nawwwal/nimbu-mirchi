@@ -17,7 +17,7 @@ import { FormError } from "@/components/commerce/panel"
 import { errMsg, formatDate, formatDateTime } from "@/components/commerce/format"
 import { AgentMark } from "@/components/account/agent-logo"
 import { identifyAgent } from "@/server/shop/agent-identity"
-import { AccountHeading, CopyButton, Empty, MoneyInput, SubHeading, centsToDollars, dollarsToCents } from "@/components/account/parts"
+import { AccountHeading, CopyButton, Empty, MoneyInput, SubHeading, paiseToRupees, rupeesToPaise } from "@/components/account/parts"
 import { pageHead } from "@/components/seo"
 
 const getOrigin = createServerFn().handler(() => {
@@ -237,11 +237,11 @@ function appOf(agent: Pick<Agent, "name" | "kind" | "app">) {
 
 function AgentCard({ agent, onChange, onDisconnect }: { agent: Agent; onChange: (a: Omit<Agent, "app">) => void; onDisconnect: () => void | Promise<void> }) {
   const toast = useToast()
-  const [perOrder, setPerOrder] = useState(centsToDollars(agent.perOrderLimit))
-  const [monthly, setMonthly] = useState(centsToDollars(agent.monthlyLimit))
+  const [perOrder, setPerOrder] = useState(paiseToRupees(agent.perOrderLimit))
+  const [monthly, setMonthly] = useState(paiseToRupees(agent.monthlyLimit))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string>()
-  const dirty = perOrder !== centsToDollars(agent.perOrderLimit) || monthly !== centsToDollars(agent.monthlyLimit)
+  const dirty = perOrder !== paiseToRupees(agent.perOrderLimit) || monthly !== paiseToRupees(agent.monthlyLimit)
 
   async function save(limits: { perOrderLimit?: number | null; monthlyLimit?: number | null; enabled?: boolean }, message: string) {
     setPending(true)
@@ -257,8 +257,8 @@ function AgentCard({ agent, onChange, onDisconnect }: { agent: Agent; onChange: 
   }
 
   function saveLimits() {
-    const p = dollarsToCents(perOrder)
-    const m = dollarsToCents(monthly)
+    const p = rupeesToPaise(perOrder)
+    const m = rupeesToPaise(monthly)
     if (Number.isNaN(p) || Number.isNaN(m)) {
       setError("Enter limits as dollar amounts, for example 50 or 120.50.")
       return

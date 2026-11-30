@@ -5,8 +5,8 @@ import { newId, ShopError } from "./errors"
 import { cardLabel, chargeCardPayment, type CardPayment } from "./pay"
 import { isAgent, type Actor } from "./types"
 
-export const TOPUP_MIN = 1_000
-export const TOPUP_MAX = 100_000
+export const TOPUP_MIN = 10_000
+export const TOPUP_MAX = 5_000_000
 
 export interface WalletTransactionView {
   id: string

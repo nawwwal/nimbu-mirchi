@@ -25,6 +25,7 @@ import {
 import { afterEvents, eventInsert } from "./events"
 import { toOrderView, type OrderView } from "./orders"
 import { chargeCardPayment, paymentProcessingDelay } from "./pay"
+import { refundRazorpayPayment, verifyRazorpayPayment } from "./razorpay"
 import type { CheckoutInput, PaymentInput } from "./schemas"
 import { isAgent, type Actor, type ShippingAddress, type Via } from "./types"
 import { ensureWallet } from "./wallet"
@@ -131,6 +132,9 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
           (agent ? PAYMENT_LINK_HINT : "")
       )
     balanceAfter = debited[0]!.balance
+  } else if (input.payment.type === "razorpay") {
+    const paid = await verifyRazorpayPayment(input.payment.razorpay, total)
+    card = { brand: paid.brand, last4: paid.reference }
   } else {
     card = await chargeCardPayment(actor.userId, input.payment)
   }
@@ -220,6 +224,7 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
         .update(wallets)
         .set({ balance: sql`${wallets.balance} + ${total}` })
         .where(eq(wallets.userId, actor.userId))
+    if (input.payment.type === "razorpay" && card) await refundRazorpayPayment(card.last4, total).catch(() => {})
     throw err
   }
 

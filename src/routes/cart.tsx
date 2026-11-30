@@ -120,7 +120,7 @@ function CartPage() {
           <dl className="mt-5 space-y-3">
             <SummaryRow label="Subtotal" value={formatPrice(cart.subtotal)} />
             <SummaryRow label="Shipping" value={free ? "Free" : "Calculated at checkout"} tone={free ? "moss" : undefined} />
-            <SummaryRow label="Tax" value="Calculated at checkout" />
+            <SummaryRow label="GST" value="Included" />
           </dl>
           {cart.hasIssues ? (
             <p role="alert" className="mt-5 rounded-xl bg-clay-soft px-4 py-3 text-sm text-clay-dark">

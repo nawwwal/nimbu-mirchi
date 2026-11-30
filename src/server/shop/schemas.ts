@@ -33,10 +33,17 @@ export const cardPayment = z.union([
   z.object({ type: z.literal("card"), paymentMethodId: z.string().min(1) }),
 ])
 
+export const razorpayProof = z.object({
+  orderId: z.string().min(1).max(64),
+  paymentId: z.string().min(1).max(64),
+  signature: z.string().min(1).max(256),
+})
+
 export const paymentInput = z.union([
   z.object({ type: z.literal("card"), card: cardInput }),
   z.object({ type: z.literal("card"), paymentMethodId: z.string().min(1) }),
   z.object({ type: z.literal("wallet") }),
+  z.object({ type: z.literal("razorpay"), razorpay: razorpayProof }),
 ])
 export type PaymentInput = z.infer<typeof paymentInput>
 

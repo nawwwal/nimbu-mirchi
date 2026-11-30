@@ -368,7 +368,7 @@ function Request({ initial }: { initial: Found }) {
           <dl className="mt-6 space-y-3 border-t border-line pt-5">
             <SummaryRow label="Subtotal" value={formatPrice(link.subtotal)} />
             <SummaryRow label={`Shipping · ${link.shippingMethod.label}`} value={link.shippingCost === 0 ? "Free" : formatPrice(link.shippingCost)} tone={link.shippingCost === 0 ? "moss" : undefined} />
-            <SummaryRow label="Tax" value={formatPrice(link.tax)} />
+            <SummaryRow label="GST (included)" value={formatPrice(link.tax)} />
             <SummaryRow label="Total" value={formatPrice(link.total)} strong className="border-t border-line pt-4" />
           </dl>
           <Button type="submit" form="pay-form" size="lg" full disabled={pending || left === 0} className="mt-6">

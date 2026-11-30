@@ -428,7 +428,7 @@ const specs: Spec[] = [
     slug: "nimbu-mirchi-door-charm",
     name: "Nimbu Mirchi Door Charm",
     category: "living",
-    tagline: "Seven chillies, one lemon, zero evil eyes",
+    tagline: "Six chillies, one lemon, zero evil eyes",
     description:
       "The little string of lemon and green chillies that shops and homes hang above the door to keep the nazar away, only this one doesn't dry up and smell by Thursday. Hand-strung in Jaipur with a lacquered wooden lemon, glass-bead chillies and a brass bell that announces guests. Superstition optional, charm guaranteed.",
     details: ["Lacquered mango wood lemon, glass-bead chillies, brass bell", "Length 40 cm", "Hangs from a jute cord with hook", "Made in Jaipur, Rajasthan"],

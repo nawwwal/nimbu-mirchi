@@ -49,12 +49,11 @@ function errorPage(message: string, status = 400) {
 const inputClass =
   "h-11 w-full rounded-xl bg-card pl-8 pr-3.5 text-[0.9375rem] text-ink tabular-nums shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-3 transition-[box-shadow] duration-150 hover:shadow-[inset_0_0_0_1px_var(--color-ink-3)] focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-clay)]"
 
-/** Dollars from a form field -> cents, or null for blank (no limit). Throws on junk. */
-function dollarsToCents(raw: FormDataEntryValue | null): number | null {
-  const s = String(raw ?? "").trim().replace(/^\$/, "").replace(/,/g, "")
+function rupeesToPaise(raw: FormDataEntryValue | null): number | null {
+  const s = String(raw ?? "").trim().replace(/^₹/, "").replace(/,/g, "")
   if (!s) return null
   const n = Number(s)
-  if (!Number.isFinite(n) || n < 0 || n > 1_000_000) throw new Error("Spending limits must be an amount in dollars, like 100.")
+  if (!Number.isFinite(n) || n < 0 || n > 10_000_000) throw new Error("Spending limits must be an amount in rupees, like 2000.")
   return Math.round(n * 100)
 }
 
@@ -120,8 +119,8 @@ ${warn}
     </div>
     <p class="mt-1 text-sm text-ink-2">Orders over a limit are declined. Leave a field empty for no limit. You can change these any time under Account.</p>
     <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      <label class="block"><span class="mb-1.5 block text-sm font-medium">Per order</span><span class="relative block"><span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">$</span><input class="${inputClass}" name="per_order" inputmode="decimal" autocomplete="off" value="100" placeholder="No limit"></span></label>
-      <label class="block"><span class="mb-1.5 block text-sm font-medium">Per month</span><span class="relative block"><span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">$</span><input class="${inputClass}" name="monthly" inputmode="decimal" autocomplete="off" value="300" placeholder="No limit"></span></label>
+      <label class="block"><span class="mb-1.5 block text-sm font-medium">Per order</span><span class="relative block"><span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">₹</span><input class="${inputClass}" name="per_order" inputmode="decimal" autocomplete="off" value="2000" placeholder="No limit"></span></label>
+      <label class="block"><span class="mb-1.5 block text-sm font-medium">Per month</span><span class="relative block"><span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3">₹</span><input class="${inputClass}" name="monthly" inputmode="decimal" autocomplete="off" value="5000" placeholder="No limit"></span></label>
     </div>
   </section>
   <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -167,8 +166,8 @@ async function decide(request: Request, oauth: OAuthHelpers, userId: string, use
   let perOrder: number | null
   let monthly: number | null
   try {
-    perOrder = dollarsToCents(form.get("per_order"))
-    monthly = dollarsToCents(form.get("monthly"))
+    perOrder = rupeesToPaise(form.get("per_order"))
+    monthly = rupeesToPaise(form.get("monthly"))
   } catch (e) {
     return errorPage((e as Error).message + " Go back and try again.")
   }
