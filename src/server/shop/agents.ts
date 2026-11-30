@@ -224,7 +224,7 @@ export async function setAgentLimits(
     const v = input[k]
     if (v === undefined) continue
     if (v !== null && (!Number.isInteger(v) || v < 0))
-      throw new ShopError("invalid_request", "Limits are amounts in cents, zero or more.")
+      throw new ShopError("invalid_request", "Limits are amounts in paise, zero or more.")
     patch[k] = v
   }
   if (input.enabled !== undefined) patch.enabled = input.enabled

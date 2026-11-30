@@ -9,8 +9,8 @@ import { Container } from "@/components/ui/container"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/components/ui/cn"
-import { AddressForm, addressPayload, emptyAddress, validateAddress, type AddressDraft } from "@/components/commerce/address-form"
-import { CardForm, PebblePayHeader } from "@/components/commerce/card-form"
+import { AddressForm, addressPayload, emptyAddress, validateAddress, type AddressDraft, countryName } from "@/components/commerce/address-form"
+import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { SummaryRow } from "@/components/commerce/order-summary"
 import { ChoiceCard, FormError, Panel, PanelTitle } from "@/components/commerce/panel"
 import { emptyCard, errMsg, optionsLabel, parseCard, type CardErrors } from "@/components/commerce/format"
@@ -141,7 +141,7 @@ function Checkout() {
                       <br />
                       {a.city}, {a.region} {a.postalCode}
                       <br />
-                      {a.country}
+                      {countryName(a.country)}
                     </span>
                     {a.isDefault ? <span className="mt-2 inline-block text-xs font-medium text-moss">Default</span> : null}
                   </ChoiceCard>
@@ -207,7 +207,7 @@ function Checkout() {
 
               {tab === "card" ? (
                 <div role="tabpanel">
-                  <PebblePayHeader className="mb-4" />
+                  <MirchiPayHeader className="mb-4" />
                   {cards.length > 0 ? (
                     <div className="mb-4 grid gap-3">
                       {cards.map((c) => (
@@ -275,7 +275,7 @@ function Checkout() {
             </p>
           ) : null}
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> Payments are processed securely by Pebble Pay
+            <LockSimpleIcon size={13} /> Payments are processed securely by Mirchi Pay
           </p>
         </aside>
       </form>

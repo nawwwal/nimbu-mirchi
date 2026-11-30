@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog } from "@/components/ui/dialog"
 import { useToast } from "@/components/ui/toast"
-import { AddressForm, addressPayload, emptyAddress, validateAddress, type AddressDraft } from "@/components/commerce/address-form"
+import { AddressForm, addressPayload, emptyAddress, validateAddress, type AddressDraft, countryName } from "@/components/commerce/address-form"
 import { FormError } from "@/components/commerce/panel"
 import { errMsg } from "@/components/commerce/format"
 import { AccountHeading, Empty } from "@/components/account/parts"
@@ -83,7 +83,7 @@ function Addresses() {
                 <br />
                 {a.city}, {a.region} {a.postalCode}
                 <br />
-                {a.country}
+                {countryName(a.country)}
                 {a.phone ? <><br />{a.phone}</> : null}
               </address>
               <div className="mt-5 flex flex-wrap gap-2 pt-1">

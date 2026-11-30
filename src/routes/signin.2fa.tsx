@@ -44,7 +44,7 @@ function TwoFactor() {
   return (
     <AuthShell
       title="Two-step verification"
-      intro="Open your authenticator app and enter the 6-digit code for Pebble & Co."
+      intro="Open your authenticator app and enter the 6-digit code for Nimbu Mirchi"
       footer={<Link to="/signin" search={{ redirect: target }} className="font-medium text-ink underline underline-offset-4">Back to sign in</Link>}
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">

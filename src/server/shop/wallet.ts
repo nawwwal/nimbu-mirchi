@@ -11,7 +11,7 @@ export const TOPUP_MAX = 100_000
 export interface WalletTransactionView {
   id: string
   type: "topup" | "purchase" | "refund"
-  /** Signed cents. */
+  /** Signed paise. */
   amount: number
   balanceAfter: number
   description: string
@@ -65,12 +65,12 @@ export async function getWallet(userId: string, limit = 50) {
   }
 }
 
-/** Add funds with a card. Amount in cents, $10 to $1,000. People only: agents cannot fund the wallet. */
+/** Add funds with a card. Amount in paise, ₹100 to ₹50,000. People only: agents cannot fund the wallet. */
 export async function topUpWallet(actor: Actor, amount: number, payment: CardPayment) {
   if (isAgent(actor))
     throw new ShopError("forbidden", "Agents can't add funds. The account owner tops up the wallet.")
   if (!Number.isInteger(amount) || amount < TOPUP_MIN || amount > TOPUP_MAX)
-    throw new ShopError("invalid_request", "You can add between $10 and $1,000 at a time.")
+    throw new ShopError("invalid_request", "You can add between ₹100 and ₹50,000 at a time.")
   const card = await chargeCardPayment(actor.userId, payment)
   await ensureWallet(actor.userId)
   const [row] = await db

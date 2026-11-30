@@ -16,7 +16,7 @@ Spec summary (researched 2026-11-29):
 ## Files
 
 - `tools.ts` – builds the tool list from `src/server/agent/tool-specs.ts` (shared with the MCP server) plus the WebMCP-only `get_current_page` and `navigate`.
-- `register.ts` – feature-detects the API, registers tools, handlers call `/api/v1` with `credentials: "include"` and `X-Pebble-Via: webmcp`.
+- `register.ts` – feature-detects the API, registers tools, handlers call `/api/v1` with `credentials: "include"` and `X-Nimbu-Via: webmcp`.
 - `confirm.ts` – tiny store for the purchase confirmation dialog.
 - `WebMcpTools.tsx` – mounted once in `__root.tsx`; registers on mount, re-registers when the customer signs in or out, renders the confirm dialog.
 

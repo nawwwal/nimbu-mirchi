@@ -15,7 +15,7 @@ export const Route = createFileRoute("/signup")({
   beforeLoad: ({ context, search }) => {
     if (context.viewer.user && !search.redirect) throw redirect({ to: "/account" })
   },
-  head: () => pageHead({ title: "Create an account", description: "Create a Pebble & Co. account for faster checkout, order tracking and a store wallet." }),
+  head: () => pageHead({ title: "Create an account", description: "Create a Nimbu Mirchi account for faster checkout, order tracking and a store wallet." }),
   component: SignUp,
 })
 
@@ -44,7 +44,7 @@ function SignUp() {
     try {
       const { user } = await signUp({ data: { name: name.trim(), email: email.trim(), password } })
       await refresh()
-      toast(`Welcome to Pebble & Co., ${user.firstName}.`)
+      toast(`Welcome to Nimbu Mirchi, ${user.firstName}.`)
       after(target)
     } catch (err) {
       setFormError(errMsg(err, "We couldn't create your account. Please try again."))

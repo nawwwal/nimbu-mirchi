@@ -36,7 +36,7 @@ const sku = z
   .max(80)
   .describe("Variant SKU from get_product (for example PEB-MUG-BLU). Each colour/size combination has its own SKU.")
 
-const orderNumber = z.string().min(3).max(32).describe("Order number such as PB-12345.")
+const orderNumber = z.string().min(3).max(32).describe("Order number such as NM-12345.")
 
 const noInput = z.object({})
 
@@ -44,14 +44,14 @@ export const searchProducts = spec({
   name: "search_products",
   title: "Search products",
   description:
-    "Search the Pebble & Co. catalogue of stoneware, linen, oak, glass and lighting. Filter by free text, category, maximum price (US cents) and availability; sort by featured, price, rating or newest. Returns slug, name, tagline, starting price in cents, rating and stock status for each match. Use get_product with a slug to see variants and SKUs before adding anything to the bag.",
+    "Search the Nimbu Mirchi catalogue of Indian homeware: brass, terracotta, block-print cotton, wood and lighting. Filter by free text, category, maximum price (paise) and availability; sort by featured, price, rating or newest. Returns slug, name, tagline, starting price in cents, rating and stock status for each match. Use get_product with a slug to see variants and SKUs before adding anything to the bag.",
   auth: "public",
   readOnly: true,
   input: z.object({
     query: z.string().max(200).optional().describe("Free-text search, e.g. 'blue mug' or 'linen napkins'."),
     category: categorySlug.optional().describe("Limit to one category slug. Use list_categories to see them."),
     sort: sortKey.optional().describe("featured (default), price-asc, price-desc, rating or new."),
-    max_price_cents: z.number().int().positive().optional().describe("Only products starting at or below this price, in US cents ($40 = 4000)."),
+    max_price_paise: z.number().int().positive().optional().describe("Only products starting at or below this price, in paise (₹400 = 40000)."),
     in_stock_only: z.boolean().optional().describe("Hide products that are fully sold out."),
     limit: z.number().int().min(1).max(50).optional().describe("Page size, default 12."),
     offset: z.number().int().min(0).optional().describe("Skip this many results (for paging)."),
@@ -81,7 +81,7 @@ export const getShippingInfo = spec({
   name: "get_shipping_info",
   title: "Shipping, payment and returns",
   description:
-    "How delivery, tax, payment and returns work at Pebble & Co.: shipping methods and prices, the free-shipping threshold, sales tax, paying from the Pebble wallet, and the 30-day returns policy. Read this before checking out.",
+    "How delivery, tax, payment and returns work at Nimbu Mirchi: shipping methods and prices, the free-shipping threshold, sales tax, paying from the Mirchi wallet, and the 30-day returns policy. Read this before checking out.",
   auth: "public",
   readOnly: true,
   input: noInput,
@@ -91,7 +91,7 @@ export const whoami = spec({
   name: "whoami",
   title: "Who am I connected as",
   description:
-    "Shows which Pebble & Co. account this connection acts for, the agent name it was approved under, the spending limits the account owner set for it (per order and per month, with what has been spent this month) and the current wallet balance.",
+    "Shows which Nimbu Mirchi account this connection acts for, the agent name it was approved under, the spending limits the account owner set for it (per order and per month, with what has been spent this month) and the current wallet balance.",
   auth: "user",
   readOnly: true,
   input: noInput,
@@ -157,7 +157,7 @@ export const checkout = spec({
   name: "checkout",
   title: "Place order",
   description:
-    "Place an order for everything in the bag. Payment is always taken from the customer's Pebble wallet (agents cannot enter card details or top up the wallet), and the order is subject to the spending limits the account owner set for this connection. Provide either address_id (from list_addresses) or a full address. Check get_checkout_quote and get_wallet first; if the wallet balance is too short or the order is over your limit, use create_payment_link to ask the owner to pay instead. Returns the order number, items, totals and delivery address.",
+    "Place an order for everything in the bag. Payment is always taken from the customer's Mirchi wallet (agents cannot enter card details or top up the wallet), and the order is subject to the spending limits the account owner set for this connection. Provide either address_id (from list_addresses) or a full address. Check get_checkout_quote and get_wallet first; if the wallet balance is too short or the order is over your limit, use create_payment_link to ask the owner to pay instead. Returns the order number, items, totals and delivery address.",
   auth: "user",
   readOnly: false,
   destructive: true,
@@ -165,7 +165,7 @@ export const checkout = spec({
     address_id: z.string().min(1).optional().describe("A saved address id from list_addresses."),
     address: addressInput.optional().describe("A new delivery address, used when address_id is not given."),
     save_address: z.boolean().optional().describe("Save the new address to the account for next time."),
-    shipping_method: z.enum(["standard", "express"]).describe("standard (free over $120) or express."),
+    shipping_method: z.enum(["standard", "express"]).describe("standard (free over ₹1,499) or express."),
   }),
 })
 
@@ -173,7 +173,7 @@ export const getWallet = spec({
   name: "get_wallet",
   title: "Wallet balance and history",
   description:
-    "The customer's Pebble wallet: current balance and the most recent transactions (top-ups, purchases, refunds). Agent purchases show under the connection's name.",
+    "The customer's Mirchi wallet: current balance and the most recent transactions (top-ups, purchases, refunds). Agent purchases show under the connection's name.",
   auth: "user",
   readOnly: true,
   input: z.object({ limit: z.number().int().min(1).max(50).optional().describe("How many transactions, default 10.") }),
@@ -204,7 +204,7 @@ export const cancelOrder = spec({
   name: "cancel_order",
   title: "Cancel order",
   description:
-    "Cancel an order that has not shipped yet (status paid or processing). Stock is released and the money goes back to the Pebble wallet. Orders that have shipped cannot be cancelled; request a refund instead.",
+    "Cancel an order that has not shipped yet (status paid or processing). Stock is released and the money goes back to the Mirchi wallet. Orders that have shipped cannot be cancelled; request a refund instead.",
   auth: "user",
   readOnly: false,
   destructive: true,
@@ -237,7 +237,7 @@ export const createPaymentLink = spec({
   input: z.object({
     address_id: z.string().min(1).optional().describe("A saved address id from list_addresses."),
     address: addressInput.optional().describe("A new delivery address, used when address_id is not given."),
-    shipping_method: z.enum(["standard", "express"]).describe("standard (free over $120) or express."),
+    shipping_method: z.enum(["standard", "express"]).describe("standard (free over ₹1,499) or express."),
     note: z.string().trim().max(500).optional().describe("A short note shown to the owner on the payment page, e.g. why you are asking."),
   }),
 })

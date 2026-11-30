@@ -27,19 +27,19 @@ interface ToolResult {
 
 class ToolError extends Error {}
 
-const SIGN_IN = "Sign in to your Pebble & Co. account first."
+const SIGN_IN = "Sign in to your Nimbu Mirchi account first."
 
 /* ------------------------------ REST ------------------------------ */
 
 /**
- * The tool being run, sent as `X-Pebble-Tool` so the account's activity log can say which WebMCP tool made the call.
+ * The tool being run, sent as `X-Nimbu-Tool` so the account's activity log can say which WebMCP tool made the call.
  * (If an assistant runs two tools at once the label can be the other one's; the call itself is unaffected.)
  */
 let activeTool = ""
 const webmcpHeaders = (): Record<string, string> => ({
-  "X-Pebble-Via": "webmcp",
-  "X-Pebble-Client": "webmcp",
-  ...(activeTool ? { "X-Pebble-Tool": activeTool } : {}),
+  "X-Nimbu-Via": "webmcp",
+  "X-Nimbu-Client": "webmcp",
+  ...(activeTool ? { "X-Nimbu-Tool": activeTool } : {}),
 })
 
 async function api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
@@ -76,7 +76,7 @@ function qs(params: Record<string, unknown>) {
 const text = (value: unknown): ToolResult => ({
   content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
 })
-const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`
+const usd = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(paise / 100)
 
 /* ----------------------------- handlers ----------------------------- */
 
@@ -88,11 +88,11 @@ function needUser(ctx: WebMcpContext) {
   return user
 }
 
-const SHIPPING_INFO = `Delivery: standard is $6.00 and free on orders of $120 or more; express is $18.00. Sales tax is 8% of the subtotal. Pay from your Pebble wallet or with a card at checkout; assistants pay from the wallet. Returns are accepted for 30 days after delivery: ask for a refund on an item from the order page.`
+const SHIPPING_INFO = `Delivery: standard is ₹99 and free on orders of ₹1,499 or more; express is ₹249. Prices include GST. Pay from your Mirchi wallet or with a card at checkout; assistants pay from the wallet. Returns are accepted for 30 days after delivery: ask for a refund on an item from the order page.`
 
 const handlers: Record<string, Handler> = {
   search_products: (i) =>
-    api("GET", `/api/v1/products${qs({ q: i.query, category: i.category, sort: i.sort, max_price: i.max_price_cents, in_stock: i.in_stock_only, limit: i.limit, offset: i.offset })}`),
+    api("GET", `/api/v1/products${qs({ q: i.query, category: i.category, sort: i.sort, max_price: i.max_price_paise, in_stock: i.in_stock_only, limit: i.limit, offset: i.offset })}`),
   get_product: (i) => api("GET", `/api/v1/products/${encodeURIComponent(i.slug)}`),
   list_categories: () => api("GET", "/api/v1/categories"),
   get_shipping_info: async () => SHIPPING_INFO,
@@ -157,7 +157,7 @@ const handlers: Record<string, Handler> = {
           { label: "Items", value: String(quote.itemCount) },
           { label: "Subtotal", value: usd(quote.subtotal) },
           { label: `Shipping (${method})`, value: quote.selected?.cost ? usd(quote.selected.cost) : "Free" },
-          { label: "Tax", value: usd(quote.selected?.tax ?? 0) },
+          { label: "GST (included)", value: usd(quote.selected?.tax ?? 0) },
           { label: "Total", value: usd(total) },
           { label: "Pay with", value: `Wallet (${usd(wallet.balance)} available)` },
           { label: "Deliver to", value: where || "Your default address" },

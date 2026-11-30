@@ -92,7 +92,7 @@ export async function toOrderView(row: OrderRow) {
     tax: r.tax,
     total: r.total,
     paidWith: r.paidWith as "card" | "wallet",
-    payment: r.paidWith === "wallet" ? "Pebble wallet" : `${r.cardBrand} •••• ${r.cardLast4}`,
+    payment: r.paidWith === "wallet" ? "Mirchi wallet" : `${r.cardBrand} •••• ${r.cardLast4}`,
     placedVia: r.placedVia as Actor["via"],
     clientName: r.clientName,
     shippingAddress: r.shippingAddress as ShippingAddress,
@@ -150,7 +150,7 @@ export async function cancelOrder(actor: Actor, number: string) {
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, o.id)).all()
   const now = Date.now()
   const refundedTo =
-    o.paidWith === "wallet" ? "Pebble wallet" : `${o.cardBrand} •••• ${o.cardLast4}`
+    o.paidWith === "wallet" ? "Mirchi wallet" : `${o.cardBrand} •••• ${o.cardLast4}`
   const claimed = await db
     .update(orders)
     .set({ status: "cancelled", refundedTo, updatedAt: now })

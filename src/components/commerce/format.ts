@@ -29,10 +29,10 @@ export function safeRedirect(value: unknown): string | undefined {
 }
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }) {
-  return new Date(iso).toLocaleDateString("en-US", opts)
+  return new Date(iso).toLocaleDateString("en-IN", opts)
 }
 export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+  return new Date(iso).toLocaleString("en-IN", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
 }
 
 export function optionsLabel(options: Record<string, string>) {

@@ -39,7 +39,7 @@ export interface ActivityScope {
   country: string | null
   /** Set when the request authenticated (by the request helpers). */
   who?: AuthedLike
-  /** `X-Pebble-Client: webmcp` and `X-Pebble-Tool`: an in-page assistant working through the session. */
+  /** `X-Nimbu-Client: webmcp` and `X-Nimbu-Tool`: an in-page assistant working through the session. */
   webmcpTool: string | null
   isWebmcp: boolean
   /** Request headers and Cloudflare's `request.cf`, kept so agents can be recognised when the row is written. */
@@ -73,7 +73,7 @@ export function runInScope<T>(request: Request, fn: () => T): T {
   } catch {
     /* keep default */
   }
-  const tool = request.headers.get("x-pebble-tool")
+  const tool = request.headers.get("x-nimbu-tool")
   const scope: ActivityScope = {
     channel: channelFor(pathname),
     userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
@@ -81,7 +81,7 @@ export function runInScope<T>(request: Request, fn: () => T): T {
     webmcpTool: tool && /^[a-z][a-z0-9_]{0,63}$/.test(tool) ? tool : null,
     headers: request.headers,
     cf: ((request as Request & { cf?: Record<string, unknown> }).cf ?? null) as Record<string, unknown> | null,
-    isWebmcp: request.headers.get("x-pebble-client") === "webmcp" || request.headers.get("x-pebble-via") === "webmcp",
+    isWebmcp: request.headers.get("x-nimbu-client") === "webmcp" || request.headers.get("x-nimbu-via") === "webmcp",
   }
   return als.run(scope, fn)
 }

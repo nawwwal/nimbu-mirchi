@@ -1,4 +1,4 @@
-/** OpenAPI 3.1 description of the Pebble & Co. REST API. Served at /openapi.json. */
+/** OpenAPI 3.1 description of the Nimbu Mirchi REST API. Served at /openapi.json. */
 
 type Obj = Record<string, unknown>
 
@@ -32,20 +32,20 @@ const sessionOnly = [{ sessionCookie: [] }]
 const e401 = err("Not signed in, or the API key is invalid or revoked.")
 
 export function buildOpenApi(origin: string): Obj {
-  const money = { type: "integer", description: "US dollars in cents. 1999 means $19.99." }
+  const money = { type: "integer", description: "Indian rupees in paise. 149900 means ₹1,499." }
   return {
     openapi: "3.1.0",
     info: {
-      title: "Pebble & Co. Shop API",
+      title: "Nimbu Mirchi Shop API",
       version: "1.0.0",
       description: [
-        "Browse the Pebble & Co. homeware catalogue, build a cart, check out and manage orders over plain JSON.",
+        "Browse the Nimbu Mirchi homeware catalogue, build a cart, check out and manage orders over plain JSON.",
         "",
-        "**Money** is always an integer number of US cents. **Errors** always look like `{ \"error\": { \"code\", \"message\" } }`; the message is written for the customer and is safe to relay.",
+        "**Money** is always an integer number of paise (₹1 = 100 paise). **Errors** always look like `{ \"error\": { \"code\", \"message\" } }`; the message is written for the customer and is safe to relay.",
         "",
         "**Authentication.** Catalogue endpoints are public. Everything about a person (orders, wallet, addresses, checkout) needs either an API key (`Authorization: Bearer pk_live_...`, created by the account owner under Account > Agents & API keys) or a signed-in browser session cookie. A guest can fill a cart; the `pb_cart` cookie keeps it and it is merged into the account cart on sign-in.",
         "",
-        "**Paying as an agent.** Orders placed with an API key are paid from the owner's Pebble wallet (`payment: { \"type\": \"wallet\" }`). The owner can set a per-order and a monthly spending limit for each key; an order over a limit is refused with `limit_exceeded` (403) and the message names the limit.",
+        "**Paying as an agent.** Orders placed with an API key are paid from the owner's Mirchi wallet (`payment: { \"type\": \"wallet\" }`). The owner can set a per-order and a monthly spending limit for each key; an order over a limit is refused with `limit_exceeded` (403) and the message names the limit.",
         "",
         "**Asking the owner to pay.** When the wallet is short or an order is over a limit, `POST /api/v1/payment-links` freezes the cart, address and shipping into a link (`/pay/{id}`) the owner opens signed in and pays with a card or the wallet, or declines. `GET /api/v1/payment-links/{id}/wait` long-polls (up to 30 seconds) and returns the moment it is resolved; `GET /api/v1/events` lists `payment_link.*` and `order.*` events with a cursor; an optional `callbackUrl` gets one signed Standard Webhooks POST when the link is resolved. Links expire after 30 minutes.",
         "",
@@ -116,7 +116,7 @@ export function buildOpenApi(origin: string): Obj {
             name: { type: "string" },
             category: { type: "string", enum: ["tableware", "kitchen", "living", "bed-bath", "lighting", "outdoor"] },
             tagline: { type: "string" },
-            price: { ...money, description: "Lowest variant price in cents." },
+            price: { ...money, description: "Lowest variant price in paise." },
             compareAtPrice: { ...money, description: "Previous price when on sale." },
             image: { type: "string" },
             rating: { type: "number" },
@@ -208,7 +208,7 @@ export function buildOpenApi(origin: string): Obj {
             selected: { anyOf: [ref("ShippingOption"), { type: "null" }], description: "The option matching `shippingMethod` when you sent one." },
             freeShippingThreshold: money,
             amountToFreeShipping: money,
-            taxRate: { type: "number", description: "Sales tax on the subtotal: 0.08." },
+            taxRate: { type: "number", description: "GST rate already included in prices: 0.18." },
           },
         },
         Address: {
@@ -222,7 +222,7 @@ export function buildOpenApi(origin: string): Obj {
             city: { type: "string" },
             region: { type: "string", description: "State or region, e.g. OR." },
             postalCode: { type: "string" },
-            country: { type: "string", description: "Two-letter code. Defaults to US.", default: "US" },
+            country: { type: "string", description: "Two-letter code. Defaults to IN.", default: "IN" },
             phone: { type: ["string", "null"] },
             isDefault: { type: "boolean" },
           },
@@ -262,7 +262,7 @@ export function buildOpenApi(origin: string): Obj {
         Order: {
           type: "object",
           properties: {
-            number: { type: "string", description: "e.g. PB-48213" },
+            number: { type: "string", description: "e.g. NM-48213" },
             status: { type: "string", enum: ["paid", "processing", "shipped", "delivered", "cancelled", "refunded"] },
             createdAt: { type: "string", format: "date-time" },
             updatedAt: { type: "string", format: "date-time" },
@@ -274,7 +274,7 @@ export function buildOpenApi(origin: string): Obj {
             tax: money,
             total: money,
             paidWith: { type: "string", enum: ["card", "wallet"] },
-            payment: { type: "string", description: "Human-readable, e.g. \"Visa •••• 4242\" or \"Pebble wallet\"." },
+            payment: { type: "string", description: "Human-readable, e.g. \"Visa •••• 4242\" or \"Mirchi wallet\"." },
             placedVia: { type: "string", enum: ["web", "api", "mcp", "webmcp"] },
             clientName: { type: ["string", "null"], description: "Name of the agent or API key that placed the order." },
             shippingAddress: ref("Address"),
@@ -304,7 +304,7 @@ export function buildOpenApi(origin: string): Obj {
             shippingCost: money,
             tax: money,
             total: money,
-            currency: { type: "string", const: "USD" },
+            currency: { type: "string", const: "INR" },
             shippingAddress: ref("Address"),
             orderNumber: { type: ["string", "null"], description: "Set once paid." },
             orderUrl: { type: ["string", "null"], format: "uri" },
@@ -320,7 +320,7 @@ export function buildOpenApi(origin: string): Obj {
               enum: ["payment_link.created", "payment_link.paid", "payment_link.declined", "payment_link.cancelled", "payment_link.expired", "order.created", "order.status_changed"],
             },
             subject: { type: "string", description: "Payment link id or order number the event is about." },
-            data: { type: "object", description: "Minimal payload: ids, status, amounts in cents. Fetch the object for details." },
+            data: { type: "object", description: "Minimal payload: ids, status, amounts in paise. Fetch the object for details." },
             createdAt: { type: "string", format: "date-time" },
           },
         },
@@ -337,7 +337,7 @@ export function buildOpenApi(origin: string): Obj {
                 properties: {
                   id: { type: "string" },
                   type: { type: "string", enum: ["topup", "purchase", "refund"] },
-                  amount: { type: "integer", description: "Signed cents: negative when money leaves the wallet." },
+                  amount: { type: "integer", description: "Signed paise: negative when money leaves the wallet." },
                   balanceAfter: money,
                   description: { type: "string" },
                   clientName: { type: ["string", "null"], description: "The agent that made the purchase, when one did." },
@@ -394,12 +394,12 @@ export function buildOpenApi(origin: string): Obj {
           tags: ["Catalogue"],
           operationId: "searchProducts",
           summary: "Search and list products",
-          description: "Public. Returns product summaries with live availability. Combine filters freely. Prices are in cents.",
+          description: "Public. Returns product summaries with live availability. Combine filters freely. Prices are in paise.",
           parameters: [
             param("q", "Free-text search over name, tagline, description, tags and option values, e.g. `blue mug`.", "query"),
             param("category", "Category slug from /api/v1/categories.", "query", { type: "string", enum: ["tableware", "kitchen", "living", "bed-bath", "lighting", "outdoor"] }),
             param("sort", "Sort order. Default is featured first.", "query", { type: "string", enum: ["featured", "price-asc", "price-desc", "rating", "new"] }),
-            param("max_price", "Only products whose lowest price is at most this many cents.", "query", { type: "integer" }),
+            param("max_price", "Only products whose lowest price is at most this many paise.", "query", { type: "integer" }),
             param("in_stock", "When true, only products with at least one variant available right now.", "query", { type: "boolean" }),
             param("limit", "Page size, 1 to 100 (default 100).", "query", { type: "integer" }),
             param("offset", "Items to skip.", "query", { type: "integer" }),
@@ -481,7 +481,7 @@ export function buildOpenApi(origin: string): Obj {
           tags: ["Checkout"],
           operationId: "quoteCheckout",
           summary: "Itemised quote for the cart",
-          description: "Shows subtotal, each shipping option with its cost and tax (8% of the subtotal), and the total. Standard shipping is $6 and free on subtotals of $120 or more; express is $18. Send `shippingMethod` to also get `selected`.",
+          description: "Shows subtotal, each shipping option with its cost and the GST already included in prices, and the total. Standard shipping is ₹99 and free on subtotals of ₹1,499 or more; express is ₹249. Send `shippingMethod` to also get `selected`.",
           requestBody: { required: false, content: jsonContent({ type: "object", properties: { shippingMethod: { type: "string", enum: ["standard", "express"] } } }) },
           responses: { "200": res("The quote.", ref("Quote")) },
         },
@@ -535,7 +535,7 @@ export function buildOpenApi(origin: string): Obj {
           summary: "Get one order",
           description: "Only orders belonging to the signed-in customer are visible. Status advances automatically as the order is prepared and delivered.",
           security: auth,
-          parameters: [param("number", "Order number, e.g. PB-48213.")],
+          parameters: [param("number", "Order number, e.g. NM-48213.")],
           responses: { "200": res("The order.", ref("Order")), "401": e401, "404": err("No such order on this account.") },
         },
       },
@@ -708,7 +708,7 @@ export function buildOpenApi(origin: string): Obj {
           tags: ["Wallet"],
           operationId: "topUpWallet",
           summary: "Add funds to the wallet with a card",
-          description: "Between $10 and $1,000 (amounts in cents). Not available to agents: only the account owner funds the wallet.",
+          description: "Between ₹100 and ₹50,000 (amounts in paise). Not available to agents: only the account owner funds the wallet.",
           security: auth,
           requestBody: body({
             type: "object",
@@ -840,7 +840,7 @@ export function buildOpenApi(origin: string): Obj {
           tags: ["Agents"],
           operationId: "setAgentLimits",
           summary: "Set an agent's spending limits or pause it",
-          description: "Limits are in cents; null removes a limit. `enabled: false` blocks all purchases by the agent.",
+          description: "Limits are in paise; null removes a limit. `enabled: false` blocks all purchases by the agent.",
           security: sessionOnly,
           parameters: [param("id", "Agent id from /api/v1/agents.")],
           requestBody: body({ type: "object", properties: { perOrderLimit: { type: ["integer", "null"] }, monthlyLimit: { type: ["integer", "null"] }, enabled: { type: "boolean" } } }),

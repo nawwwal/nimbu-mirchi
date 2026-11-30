@@ -368,7 +368,7 @@ export async function beginTotpSetup(userId: string) {
     throw new ShopError("conflict", "Two-factor authentication is already turned on.")
   const secret = generateTotpSecret()
   await db.update(users).set({ totpSecret: secret }).where(eq(users.id, userId))
-  const otpauthUrl = `otpauth://totp/${encodeURIComponent("Pebble & Co.")}:${encodeURIComponent(u.email)}?secret=${secret}&issuer=${encodeURIComponent("Pebble & Co.")}&algorithm=SHA1&digits=6&period=30`
+  const otpauthUrl = `otpauth://totp/${encodeURIComponent("Nimbu Mirchi")}:${encodeURIComponent(u.email)}?secret=${secret}&issuer=${encodeURIComponent("Nimbu Mirchi")}&algorithm=SHA1&digits=6&period=30`
   const svg = await QRCode.toString(otpauthUrl, { type: "svg", margin: 1 })
   const qrDataUrl = `data:image/svg+xml;base64,${btoa(svg)}`
   return { secret, otpauthUrl, qrDataUrl }

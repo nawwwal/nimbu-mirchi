@@ -136,7 +136,7 @@ function CartPage() {
             Checkout
           </Link>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> Secure checkout by Pebble Pay
+            <LockSimpleIcon size={13} /> Secure checkout by Mirchi Pay
           </p>
         </aside>
       </div>

@@ -197,7 +197,7 @@ function TwoFactorSection() {
         <Button variant="secondary" onClick={() => { setError(undefined); setDisableOpen(true) }}>Turn off</Button>
       ) : setup ? (
         <form onSubmit={confirm} className="grid gap-6 sm:grid-cols-[11rem_1fr]">
-          <img src={setup.qrDataUrl} alt="QR code to add Pebble & Co. to your authenticator app" className="size-44 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1px_var(--color-line)]" />
+          <img src={setup.qrDataUrl} alt="QR code to add Nimbu Mirchi to your authenticator app" className="size-44 rounded-2xl bg-white p-2 shadow-[inset_0_0_0_1px_var(--color-line)]" />
           <div className="space-y-4">
             <p className="text-[0.9375rem] text-ink-2">Scan the code with an authenticator app, or enter this key by hand, then type the 6-digit code it shows.</p>
             <div className="flex items-center gap-2">

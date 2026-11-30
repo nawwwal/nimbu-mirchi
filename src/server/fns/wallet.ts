@@ -9,7 +9,7 @@ export const getWallet = createServerFn({ method: "GET" }).handler(async () => {
   return wallet.getWallet(user.id)
 })
 
-/** amount in cents ($10 to $1,000). */
+/** amount in paise (₹100 to ₹50,000). */
 export const topUpWallet = createServerFn({ method: "POST" })
   .inputValidator(topUpInput)
   .handler(async ({ data }) => {

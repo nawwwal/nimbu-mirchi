@@ -12,14 +12,14 @@ const brandTone: Record<string, string> = {
   Discover: "bg-[#ea8a1f] text-white",
 }
 
-export function PebblePayHeader({ className }: { className?: string }) {
+export function MirchiPayHeader({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center justify-between gap-3", className)}>
       <p className="flex items-center gap-2 text-sm font-medium">
         <span className="grid size-7 place-items-center rounded-full bg-moss-soft text-moss">
           <LockSimpleIcon size={14} weight="fill" />
         </span>
-        Pebble Pay
+        Mirchi Pay
         <span className="font-normal text-ink-3">· Secured payment</span>
       </p>
     </div>

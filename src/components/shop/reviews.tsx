@@ -2,7 +2,7 @@ import type { Product } from "@/data/catalog"
 import { Rating } from "@/components/ui/rating"
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso))
+  return new Intl.DateTimeFormat("en-IN", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso))
 }
 
 export function Reviews({ product }: { product: Product }) {

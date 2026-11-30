@@ -41,8 +41,8 @@ const linkPayload = {
   properties: {
     paymentLinkId: { type: "string", description: "The payment link id (pl_...)." },
     status: { type: "string", enum: ["open", "paid", "declined", "cancelled", "expired"] },
-    total: { type: "integer", description: "Amount to pay, in US cents." },
-    currency: { type: "string", const: "USD" },
+    total: { type: "integer", description: "Amount to pay, in paise." },
+    currency: { type: "string", const: "INR" },
     orderNumber: { type: ["string", "null"], description: "Set once the link is paid." },
     agent: { type: ["string", "null"], description: "Name of the agent that created the link." },
   },
@@ -59,7 +59,7 @@ const linkArgs = {
 const orderArgs = {
   type: "object",
   properties: {
-    order_number: { type: "string", description: "Only events for this order, e.g. PB-12345." },
+    order_number: { type: "string", description: "Only events for this order, e.g. NM-12345." },
   },
   additionalProperties: false,
 }
@@ -112,8 +112,8 @@ export const EVENT_DESCRIPTORS: EventTypeDescriptor[] = [
       properties: {
         orderNumber: { type: "string" },
         status: { type: "string", const: "paid" },
-        total: { type: "integer", description: "US cents." },
-        currency: { type: "string", const: "USD" },
+        total: { type: "integer", description: "Paise." },
+        currency: { type: "string", const: "INR" },
         paymentLinkId: { type: ["string", "null"] },
       },
     },
@@ -135,7 +135,7 @@ export const EVENT_DESCRIPTORS: EventTypeDescriptor[] = [
         orderNumber: { type: "string" },
         from: { type: "string" },
         status: { type: "string" },
-        total: { type: "integer", description: "US cents." },
+        total: { type: "integer", description: "Paise." },
       },
     },
   },

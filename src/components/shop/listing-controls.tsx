@@ -11,10 +11,10 @@ export const sortOptions: { value: SortKey; label: string }[] = [
 
 export const priceOptions = [
   { value: 0, label: "Any price" },
-  { value: 2500, label: "Under $25" },
-  { value: 5000, label: "Under $50" },
-  { value: 10000, label: "Under $100" },
-  { value: 20000, label: "Under $200" },
+  { value: 50000, label: "Under ₹500" },
+  { value: 100000, label: "Under ₹1,000" },
+  { value: 250000, label: "Under ₹2,500" },
+  { value: 500000, label: "Under ₹5,000" },
 ]
 
 export function parseSort(v: unknown): SortKey {

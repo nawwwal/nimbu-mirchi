@@ -15,7 +15,7 @@ export const SCOPE = "shop"
 const ACCESS = [
   ["Browse the catalogue", "Search products, read details, prices and availability."],
   ["Manage your bag", "Add, change and remove items in your shopping bag."],
-  ["Place orders paid from your Pebble wallet", "Check out using your wallet balance only, within the limits you set below. It can never use your cards."],
+  ["Place orders paid from your Mirchi wallet", "Check out using your wallet balance only, within the limits you set below. It can never use your cards."],
   ["See your order history", "View, cancel and ask for refunds on your orders, and see your wallet activity."],
 ] as const
 
@@ -28,7 +28,7 @@ function page(title: string, body: string, status = 200, extraHeaders?: Headers)
   // `same-origin`, not `no-referrer`: with no-referrer, browsers send `Origin: null` on the consent form POST.
   headers.set("referrer-policy", "same-origin")
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#f7f4ef"><title>${esc(title)} · Pebble &amp; Co.</title><link rel="stylesheet" href="${esc(appCss)}"><link rel="icon" href="/favicon.ico"></head><body>
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#f7f4ef"><title>${esc(title)} · Nimbu Mirchi</title><link rel="stylesheet" href="${esc(appCss)}"><link rel="icon" href="/favicon.ico"></head><body>
 <header class="border-b border-line"><div class="mx-auto flex h-16 max-w-[1280px] items-center px-5 sm:px-8"><a href="/" class="font-display text-2xl tracking-tight whitespace-nowrap">Pebble <span class="text-clay">&amp;</span> Co.</a></div></header>
 <main class="mx-auto w-full max-w-xl px-5 py-12 sm:py-16">${body}</main></body></html>`,
     { status, headers }

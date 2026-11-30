@@ -11,17 +11,17 @@ import { installExtensions, routingHeaderRejection } from "./extensions"
 import { TASKS_EXTENSION } from "./tasks"
 import { publicTools, tools, type ToolDef } from "./tools"
 
-const SERVER_INFO = { name: "Pebble & Co.", version: "1.0.0" }
+const SERVER_INFO = { name: "Nimbu Mirchi", version: "1.0.0" }
 
 const INSTRUCTIONS =
-  "Pebble & Co. is an online homeware shop (stoneware, linen, oak, glass, lighting). Search or browse with search_products, list_categories and get_product, add the variant SKU you want with add_to_cart, review it with get_checkout_quote, then place the order with checkout. Orders are paid from the account's Pebble wallet within the spending limits its owner set; use get_wallet and whoami to see the balance and limits. When the wallet is short or an order is over your limit, ask the owner to pay with create_payment_link and then wait_for_payment, which returns as soon as they pay. Prices are integer US cents in structured results. This server also supports the MCP Tasks and Events extensions (payment_link.* and order.* events)."
+  "Nimbu Mirchi is an online Indian homeware shop (brass, terracotta, block-print cotton, wood, lighting). Search or browse with search_products, list_categories and get_product, add the variant SKU you want with add_to_cart, review it with get_checkout_quote, then place the order with checkout. Orders are paid from the account's Mirchi wallet within the spending limits its owner set; use get_wallet and whoami to see the balance and limits. When the wallet is short or an order is over your limit, ask the owner to pay with create_payment_link and then wait_for_payment, which returns as soon as they pay. Prices are integer paise (₹1 = 100) in structured results. This server also supports the MCP Tasks and Events extensions (payment_link.* and order.* events)."
 
 const actorFromAuth = mcpAuthActor
 
 /** The connected agent for this request, or a ShopError when the connection was revoked. */
 async function requireAgent(): Promise<Actor> {
   const actor = actorFromAuth()
-  if (!actor?.clientId) throw new ShopError("unauthorized", "This connection isn't signed in. Reconnect to Pebble & Co.")
+  if (!actor?.clientId) throw new ShopError("unauthorized", "This connection isn't signed in. Reconnect to Nimbu Mirchi")
   if (!(await isAgentConnected(actor.userId, actor.clientId)))
     throw new ShopError(
       "forbidden",
@@ -100,10 +100,10 @@ const createAuthedServer = () => {
 
 const createPublicServer = () => {
   const server = new McpServer(
-    { ...SERVER_INFO, name: "Pebble & Co. (browse)" },
+    { ...SERVER_INFO, name: "Nimbu Mirchi (browse)" },
     {
       instructions:
-        "Read-only access to the Pebble & Co. catalogue: search_products, get_product, list_categories and get_shipping_info. To put things in a bag and buy, connect to /mcp with your account.",
+        "Read-only access to the Nimbu Mirchi catalogue: search_products, get_product, list_categories and get_shipping_info. To put things in a bag and buy, connect to /mcp with your account.",
     }
   )
   register(server, publicTools as unknown as ToolDef[], false)

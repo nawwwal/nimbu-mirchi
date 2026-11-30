@@ -50,7 +50,7 @@ export function toPaymentLinkView(r: LinkRow) {
     shippingCost: r.shippingCost,
     tax: r.tax,
     total: r.total,
-    currency: "USD" as const,
+    currency: "INR" as const,
     shippingAddress: r.shippingAddress as ShippingAddress,
     orderNumber: r.orderNumber,
     orderUrl: r.orderNumber ? `/orders/${r.orderNumber}` : null,
@@ -65,7 +65,7 @@ const eventData = (r: Pick<LinkRow, "id" | "total" | "clientName">, status: Paym
   paymentLinkId: r.id,
   status,
   total: r.total,
-  currency: "USD",
+  currency: "INR",
   orderNumber,
   agent: r.clientName,
 })
@@ -283,7 +283,7 @@ export async function declinePaymentLink(userId: string, id: string) {
 }
 
 /**
- * The account owner pays. Runs through the same settlement as checkout (Pebble Pay delay, wallet
+ * The account owner pays. Runs through the same settlement as checkout (Mirchi Pay delay, wallet
  * debit, stock, order record) as the owner, so agent limits don't apply. The order is labelled with
  * the agent that asked, and the paid items are taken out of the bag.
  */

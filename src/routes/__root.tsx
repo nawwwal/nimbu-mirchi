@@ -14,10 +14,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pebble & Co. · Considered homeware" },
+      { title: "Nimbu Mirchi · Considered homeware" },
       {
         name: "description",
-        content: "Stoneware, linen, oak and glass for the everyday. Considered homeware, shipped free over $120.",
+        content: "Brass, terracotta, block-print cotton and wood for homes with a sense of humour. Shipped free across India over ₹1,499.",
       },
       { name: "theme-color", content: "#f7f4ef" },
     ],

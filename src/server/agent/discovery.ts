@@ -1,6 +1,6 @@
 /** Agent discovery documents: llms.txt, llms-full.txt, robots.txt, sitemap.xml, api-catalog, MCP server card. SERVER-ONLY. */
 import { categories, products } from "@/data/catalog"
-import { FREE_SHIPPING_THRESHOLD, formatMoney } from "@/server/shop"
+import { EXPRESS_SHIPPING, FREE_SHIPPING_THRESHOLD, formatMoney, STANDARD_SHIPPING } from "@/server/shop"
 import { publicToolSpecs, toolSpecs } from "./tool-specs"
 
 const text = (body: string, type: string, cache = "public, max-age=300") =>
@@ -11,15 +11,15 @@ const text = (body: string, type: string, cache = "public, max-age=300") =>
 const TXT = "text/plain; charset=utf-8"
 
 export function llmsTxt(origin: string) {
-  return `# Pebble & Co.
+  return `# Nimbu Mirchi
 
-> Considered homeware: stoneware, linen, oak, glass and lighting. ${categories.length} categories, ${products.length} products, prices in US dollars, free standard shipping over ${formatMoney(FREE_SHIPPING_THRESHOLD)}, 30-day returns. People and AI agents can both shop here.
+> Indian homeware with a sense of humour: brass, terracotta, block-print cotton, wood and lighting. ${categories.length} categories, ${products.length} products, prices in Indian rupees (GST included), free standard shipping over ${formatMoney(FREE_SHIPPING_THRESHOLD)}, 30-day returns. People and AI agents can both shop here.
 
 Every page has a Markdown version: send \`Accept: text/markdown\` or add \`.md\` to the URL (for example ${origin}/p/pebble-mug.md or ${origin}/index.md).
 
 ## Shop as an agent
 
-- [MCP server (sign in with OAuth)](${origin}/mcp): Streamable HTTP. Browse, fill a bag and place orders paid from the account's Pebble wallet. The owner approves the connection and sets spending limits. OAuth discovery: ${origin}/.well-known/oauth-protected-resource
+- [MCP server (sign in with OAuth)](${origin}/mcp): Streamable HTTP. Browse, fill a bag and place orders paid from the account's Mirchi wallet. The owner approves the connection and sets spending limits. OAuth discovery: ${origin}/.well-known/oauth-protected-resource
 - [MCP server, read-only](${origin}/mcp/public): no sign-in. search_products, get_product, list_categories, get_shipping_info.
 - [REST API](${origin}/openapi.json): OpenAPI 3.1 under ${origin}/api/v1. Authenticate with \`Authorization: Bearer pk_live_...\`; create a key under Account, Agents and API.
 - [API catalog](${origin}/.well-known/api-catalog): machine-readable index of the above.
@@ -49,23 +49,23 @@ ${categories.map((c) => `- [${c.name}](${origin}/c/${c.slug}.md): ${c.blurb}`).j
 
 export function llmsFullTxt(origin: string) {
   const tool = (t: { name: string; description: string }) => `- \`${t.name}\`: ${t.description}`
-  return `# Pebble & Co. — full guide for agents
+  return `# Nimbu Mirchi — full guide for agents
 
 > Considered homeware shop. Everything below is how to find products and buy them without a browser.
 
 ## Ways in
 
-1. **MCP, signed in** (${origin}/mcp): the full shop. Connect any MCP client that supports Streamable HTTP and OAuth 2.1 (Claude, Claude Code, Codex, MCP Inspector). The first connection opens a Pebble & Co. page where the account owner signs in, sees what the agent can do, and sets optional spending limits.
+1. **MCP, signed in** (${origin}/mcp): the full shop. Connect any MCP client that supports Streamable HTTP and OAuth 2.1 (Claude, Claude Code, Codex, MCP Inspector). The first connection opens a Nimbu Mirchi page where the account owner signs in, sees what the agent can do, and sets optional spending limits.
 2. **MCP, read-only** (${origin}/mcp/public): no account needed. Tools: ${publicToolSpecs.map((t) => t.name).join(", ")}.
 3. **REST** (${origin}/api/v1, spec at ${origin}/openapi.json): public catalogue endpoints need no key; cart, checkout, orders and wallet need \`Authorization: Bearer pk_live_...\`.
 4. **Markdown pages**: any page with \`Accept: text/markdown\` or a \`.md\` suffix.
 
 ## Money and limits
 
-- Prices are US dollars. In structured results and the REST API they are integer cents.
-- Every account has a Pebble wallet. Agents pay only from the wallet; they cannot enter card numbers or top it up. The owner adds funds on the website.
+- Prices are Indian rupees and include GST. In structured results and the REST API they are integer paise (₹1 = 100).
+- Every account has a Mirchi wallet. Agents pay only from the wallet; they cannot enter card numbers or top it up. The owner adds funds on the website.
 - The owner can set a per-order limit and a monthly limit for each connected agent, or pause it. An order over a limit is declined with a message naming the limit. If the wallet is short, the order is declined with the balance. In both cases the agent can ask the owner to pay with a payment link (below).
-- Shipping: standard ${formatMoney(600)} (free from ${formatMoney(FREE_SHIPPING_THRESHOLD)}), express ${formatMoney(1800)}. Sales tax 8%.
+- Shipping: standard ${formatMoney(STANDARD_SHIPPING)} (free from ${formatMoney(FREE_SHIPPING_THRESHOLD)}), express ${formatMoney(EXPRESS_SHIPPING)}. Prices include GST.
 - Orders can be cancelled until they ship (the money returns to the wallet). After delivery, request a refund for an item within 30 days.
 
 ## Typical flow
@@ -171,8 +171,8 @@ export function mcpServerCard(origin: string) {
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
     version: "1.0",
-    serverInfo: { name: "pebble-and-co", title: "Pebble & Co.", version: "1.0.0" },
-    description: "Browse the Pebble & Co. homeware catalogue and place orders paid from the account's wallet.",
+    serverInfo: { name: "nimbu-mirchi", title: "Nimbu Mirchi", version: "1.0.0" },
+    description: "Browse the Nimbu Mirchi homeware catalogue and place orders paid from the account's wallet.",
     documentationUrl: `${origin}/llms-full.txt`,
     transport: { type: "streamable-http", endpoint: "/mcp" },
     authentication: {

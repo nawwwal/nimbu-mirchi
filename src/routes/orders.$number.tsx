@@ -1,3 +1,4 @@
+import { countryName } from "@/components/commerce/address-form"
 import { useEffect, useState } from "react"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
 import { CheckCircleIcon } from "@phosphor-icons/react"
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/orders/$number")({
     if (!context.viewer.user) throw redirect({ to: "/signin", search: { redirect: location.href } })
   },
   loader: ({ params }) => getOrder({ data: { number: params.number } }),
-  head: ({ params }) => pageHead({ title: `Order ${params.number}`, description: "Track your Pebble & Co. order." }),
+  head: ({ params }) => pageHead({ title: `Order ${params.number}`, description: "Track your Nimbu Mirchi order." }),
   errorComponent: OrderMissing,
   component: OrderPage,
 })
@@ -210,7 +211,7 @@ function OrderPage() {
               <br />
               {a.city}, {a.region} {a.postalCode}
               <br />
-              {a.country}
+              {countryName(a.country)}
             </address>
           </Panel>
           {order.canCancel ? (

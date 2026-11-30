@@ -28,7 +28,7 @@ export function Footer() {
               Pebble <span className="text-clay">&amp;</span> Co.
             </p>
             <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-ink-2">
-              Considered homeware in stoneware, linen and oak. Notes on new pieces and restocks, once or twice a month.
+              Indian homeware with a sense of humour. Notes on new pieces, restocks and festival drops, once or twice a month.
             </p>
             {done ? (
               <p className="mt-5 flex items-center gap-2 rounded-xl bg-moss-soft px-4 py-3 text-sm text-moss" role="status">
@@ -67,15 +67,15 @@ export function Footer() {
                 <li><Link to="/about" className={colLink}>Our story</Link></li>
                 <li><Link to="/privacy" className={colLink}>Privacy</Link></li>
                 <li><Link to="/terms" className={colLink}>Terms</Link></li>
-                <li><a href="mailto:hello@pebbleandco.com" className={colLink}>hello@pebbleandco.com</a></li>
+                <li><a href="mailto:hello@nimbumirchi.in" className={colLink}>hello@nimbumirchi.in</a></li>
               </ul>
             </div>
           </div>
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-sm text-ink-3 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} Pebble &amp; Co. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Nimbu Mirchi All rights reserved.</p>
           <p className="flex items-center gap-1.5">
-            <LockSimpleIcon size={14} /> Secure checkout by Pebble Pay
+            <LockSimpleIcon size={14} /> Secure checkout by Mirchi Pay
           </p>
         </div>
       </Container>

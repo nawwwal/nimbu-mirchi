@@ -10,7 +10,7 @@ export const Route = createFileRoute("/account/orders")({
     const [orders, requests] = await Promise.all([listOrders(), listPaymentRequests()])
     return { orders, requests }
   },
-  head: () => pageHead({ title: "Your orders", description: "Track, cancel or return your Pebble & Co. orders." }),
+  head: () => pageHead({ title: "Your orders", description: "Track, cancel or return your Nimbu Mirchi orders." }),
   component: Orders,
 })
 

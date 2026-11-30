@@ -55,7 +55,7 @@ export const addresses = sqliteTable(
     city: text("city").notNull(),
     region: text("region").notNull(),
     postalCode: text("postal_code").notNull(),
-    country: text("country").notNull().default("US"),
+    country: text("country").notNull().default("IN"),
     phone: text("phone"),
     isDefault: int("is_default", { mode: "boolean" }).notNull().default(false),
     createdAt: ts("created_at"),

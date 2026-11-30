@@ -16,6 +16,7 @@ import { newId, ShopError } from "./errors"
 import {
   FREE_SHIPPING_THRESHOLD,
   formatMoney,
+  GST_RATE,
   SHIPPING_METHODS,
   shippingCost,
   taxFor,
@@ -39,7 +40,7 @@ export async function getQuote(owner: CartOwner, shippingMethod?: ShippingMethod
       description: SHIPPING_METHODS[id].description,
       cost,
       tax,
-      total: cart.subtotal + cost + tax,
+      total: cart.subtotal + cost,
     }
   })
   const selected = shippingMethod ? (options.find((o) => o.id === shippingMethod) ?? null) : null
@@ -52,17 +53,17 @@ export async function getQuote(owner: CartOwner, shippingMethod?: ShippingMethod
     selected,
     freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
     amountToFreeShipping: Math.max(0, FREE_SHIPPING_THRESHOLD - cart.subtotal),
-    taxRate: 0.08,
+    taxRate: GST_RATE,
   }
 }
 
 async function newOrderNumber() {
   for (let i = 0; i < 8; i++) {
-    const n = `PB-${10000 + Math.floor(Math.random() * 90000)}`
+    const n = `NM-${10000 + Math.floor(Math.random() * 90000)}`
     const hit = await db.select({ id: orders.id }).from(orders).where(eq(orders.number, n)).get()
     if (!hit) return n
   }
-  return `PB-${Date.now().toString().slice(-7)}`
+  return `NM-${Date.now().toString().slice(-7)}`
 }
 
 export interface OrderLineSnapshot {
@@ -89,7 +90,7 @@ export interface SettleOrderInput {
   payment: PaymentInput
   /** How the order is recorded: channel and agent name, plus the payment link it came from. */
   record: { placedVia: Via; clientId: string | null; clientName: string | null; paymentLinkId?: string | null }
-  /** Wallet history line. Defaults to "Order PB-12345". */
+  /** Wallet history line. Defaults to "Order NM-12345". */
   walletDescription?: (number: string) => string
   /** The cart to empty once the order is placed (checkout). */
   clearCartId?: string | null
@@ -208,7 +209,7 @@ export async function settleOrder(input: SettleOrderInput): Promise<OrderView> {
         actor.userId,
         "order.created",
         number,
-        { orderNumber: number, status: "paid", total, currency: "USD", paymentLinkId: input.record.paymentLinkId ?? null },
+        { orderNumber: number, status: "paid", total, currency: "INR", paymentLinkId: input.record.paymentLinkId ?? null },
         now
       ),
       ...(input.extra?.({ orderId, number, now, paidWith }) ?? []),
@@ -241,11 +242,11 @@ export async function resolveShippingAddress(userId: string, address: CheckoutIn
   return { ship, saveAddress: !("addressId" in address) && !!address.save }
 }
 
-/** Shipping, tax and total for a bag subtotal. */
+/** Shipping, included GST and total for a bag subtotal. */
 export function priceBag(subtotal: number, method: ShippingMethodId) {
   const shipCost = shippingCost(method, subtotal)
   const tax = taxFor(subtotal)
-  return { subtotal, shipCost, tax, total: subtotal + shipCost + tax }
+  return { subtotal, shipCost, tax, total: subtotal + shipCost }
 }
 
 /** Place an order from the actor's cart. The single entry point for every channel (web, API, MCP, WebMCP). */

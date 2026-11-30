@@ -1,16 +1,22 @@
 import { z } from "zod"
+import { INDIAN_STATES } from "@/data/india"
 
 /** Zod schemas shared by server functions and the REST API. */
 
 export const addressInput = z.object({
   fullName: z.string().trim().min(1, "Enter a full name").max(120),
-  line1: z.string().trim().min(1, "Enter a street address").max(200),
+  line1: z.string().trim().min(1, "Enter a house number and street").max(200),
   line2: z.string().trim().max(200).nullish(),
   city: z.string().trim().min(1, "Enter a city").max(120),
-  region: z.string().trim().min(1, "Enter a state or region").max(120),
-  postalCode: z.string().trim().min(2, "Enter a postal code").max(20),
-  country: z.string().trim().length(2, "Use a 2-letter country code").toUpperCase().default("US"),
-  phone: z.string().trim().max(40).nullish(),
+  region: z.string().trim().refine((v) => (INDIAN_STATES as readonly string[]).includes(v), "Choose a state or union territory"),
+  postalCode: z.string().trim().regex(/^[1-9][0-9]{5}$/, "Enter a 6-digit PIN code"),
+  country: z.string().trim().toUpperCase().default("IN").refine((v) => v === "IN", "We only deliver within India for now"),
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+91|0)/, ""))
+    .refine((v) => v === "" || /^[6-9][0-9]{9}$/.test(v), "Enter a 10-digit mobile number")
+    .nullish(),
 })
 export type AddressInput = z.infer<typeof addressInput>
 
@@ -77,8 +83,8 @@ export const skuQty = z.object({
 })
 
 export const topUpInput = z.object({
-  /** Cents, 1000 to 100000. */
-  amount: z.number().int().min(1000).max(100000),
+  /** Paise, ₹100 to ₹50,000. */
+  amount: z.number().int().min(10000).max(5000000),
   payment: cardPayment,
 })
 

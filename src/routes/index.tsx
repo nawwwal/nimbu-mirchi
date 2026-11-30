@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
       description:
-        "Stoneware, linen, oak and glass for the everyday. Considered homeware from Pebble & Co., with free shipping over $120.",
+        "Stoneware, linen, oak and glass for the everyday. Considered homeware from Nimbu Mirchi, with free shipping over $120.",
       image: "/images/hero/home.webp",
     }),
   loader: () => {
@@ -138,7 +138,7 @@ function Home() {
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-clay-dark">Since 2019</p>
             <h2 className="font-display mt-3 text-3xl leading-tight sm:text-4xl">Small workshops. Slow batches. Nothing we wouldn&rsquo;t use ourselves.</h2>
             <p className="mt-5 max-w-lg leading-relaxed text-ink-2">
-              Pebble &amp; Co. began with a single mug and a potter in Portugal who wouldn&rsquo;t compromise on the glaze. We still work with the people who make
+              Nimbu Mirchi began with a single mug and a potter in Portugal who wouldn&rsquo;t compromise on the glaze. We still work with the people who make
               what we sell, visit every workshop each year, and only add a piece once it has lived in our own kitchens for a season.
             </p>
             <Link to="/about" className={buttonClass({ variant: "secondary", size: "lg", className: "mt-8" })}>

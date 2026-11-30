@@ -1,3 +1,4 @@
+import { countryName } from "@/components/commerce/address-form"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router"
 import {
@@ -19,7 +20,7 @@ import { Container } from "@/components/ui/container"
 import { Button, buttonClass } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { cn } from "@/components/ui/cn"
-import { CardForm, PebblePayHeader } from "@/components/commerce/card-form"
+import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { SummaryRow } from "@/components/commerce/order-summary"
 import { ChoiceCard, FormError, Panel, PanelTitle } from "@/components/commerce/panel"
 import { emptyCard, errMsg, formatDateTime, optionsLabel, parseCard, type CardErrors } from "@/components/commerce/format"
@@ -268,7 +269,7 @@ function Request({ initial }: { initial: Found }) {
                   <br />
                   {a.city}, {a.region} {a.postalCode}
                   <br />
-                  {a.country}
+                  {countryName(a.country)}
                 </p>
               </div>
               <div>
@@ -309,7 +310,7 @@ function Request({ initial }: { initial: Found }) {
 
               {tab === "card" ? (
                 <div role="tabpanel">
-                  <PebblePayHeader className="mb-4" />
+                  <MirchiPayHeader className="mb-4" />
                   {cards.length > 0 ? (
                     <div className="mb-4 grid gap-3">
                       {cards.map((c) => (
@@ -377,7 +378,7 @@ function Request({ initial }: { initial: Found }) {
             Decline request
           </Button>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-ink-3">
-            <LockSimpleIcon size={13} /> Payments are processed securely by Pebble Pay
+            <LockSimpleIcon size={13} /> Payments are processed securely by Mirchi Pay
           </p>
         </aside>
       </form>

@@ -30,7 +30,9 @@ import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_METHODS,
   ShopError,
-  TAX_RATE,
+  GST_RATE,
+  STANDARD_SHIPPING,
+  EXPRESS_SHIPPING,
   type Actor,
   type CartView,
   type OrderView,
@@ -146,7 +148,7 @@ export const tools = [
       q: i.query,
       category: i.category,
       sort: i.sort,
-      maxPrice: i.max_price_cents,
+      maxPrice: i.max_price_paise,
       inStock: i.in_stock_only,
       limit: i.limit ?? 12,
       offset: i.offset,
@@ -211,13 +213,14 @@ export const tools = [
         id: m.id,
         label: m.label,
         description: m.description,
-        price: m.id === "express" ? 1800 : 600,
+        price: m.id === "express" ? EXPRESS_SHIPPING : STANDARD_SHIPPING,
         freeOver: m.id === "standard" ? FREE_SHIPPING_THRESHOLD : null,
       })),
-      salesTaxRate: TAX_RATE,
-      currency: "USD",
+      gstRate: GST_RATE,
+      pricesIncludeGst: true,
+      currency: "INR",
       payment:
-        "Orders placed by an agent are paid from the account's Pebble wallet. The owner tops the wallet up with a card on the website and can set per-order and monthly spending limits for each connected agent.",
+        "Orders placed by an agent are paid from the account's Mirchi wallet. The owner tops the wallet up with a card on the website and can set per-order and monthly spending limits for each connected agent.",
       returns:
         "30 days from delivery for unused items in saleable condition. Damaged or faulty items are replaced or refunded in full. Orders that have not shipped can be cancelled.",
     }
@@ -226,7 +229,7 @@ export const tools = [
         ...info.shipping.map(
           (s) => `${s.label}: ${$(s.price)}${s.freeOver ? ` (free on orders of ${$(s.freeOver)} or more)` : ""}. ${s.description}`
         ),
-        `Sales tax: ${(TAX_RATE * 100).toFixed(0)}% of the subtotal. All prices are in US dollars.`,
+        `All prices are in Indian rupees and include GST.`,
         info.payment,
         `Returns: ${info.returns}`,
       ].join("\n"),

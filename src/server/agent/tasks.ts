@@ -62,7 +62,7 @@ export async function taskFromLink(r: LinkRow, origin: string): Promise<Record<s
         ...base,
         status: "working",
         statusMessage: "Waiting for the account owner to pay",
-        _meta: { "shop.pebble/paymentLink": { id: link.id, url: paymentLinkData(link, origin).url, expiresAt: link.expiresAt, total: link.total } },
+        _meta: { "shop.nimbumirchi/paymentLink": { id: link.id, url: paymentLinkData(link, origin).url, expiresAt: link.expiresAt, total: link.total } },
       }
     }
   }

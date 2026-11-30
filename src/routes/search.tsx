@@ -24,7 +24,7 @@ export const Route = createFileRoute("/search")({
     maxPrice: Number(s.maxPrice) > 0 ? Number(s.maxPrice) : undefined,
     inStock: s.inStock === true || s.inStock === "true" ? true : undefined,
   }),
-  head: () => pageHead({ title: "Search", description: "Search stoneware, linen, lighting and more at Pebble & Co." }),
+  head: () => pageHead({ title: "Search", description: "Search brass, terracotta, block-print cotton, lighting and more at Nimbu Mirchi" }),
   component: SearchPage,
 })
 

@@ -17,7 +17,7 @@ Expected failures throw `ShopError(code, message)` (`@/server/shop/errors`). `me
 | invalid_request | 400 | bad input (Zod failures also 400 with `issues` in REST) |
 | unauthorized | 401 | not signed in / wrong credentials / bad API key |
 | two_factor_required | 401 | a TOTP code is needed (`authenticateUser`) |
-| payment_declined | 402 | Pebble Pay declined (message is exact, e.g. "Your card was declined.") |
+| payment_declined | 402 | Mirchi Pay declined (message is exact, e.g. "Your card was declined.") |
 | insufficient_funds | 402 | wallet balance too low |
 | forbidden | 403 | not allowed (API key without purchase scope, agent disabled/disconnected, agent funding wallet, session-only action with an API key) |
 | limit_exceeded | 403 | agent spending limit; message names the limit |
@@ -28,7 +28,7 @@ Expected failures throw `ShopError(code, message)` (`@/server/shop/errors`). `me
 
 REST body: `{ "error": { "code", "message", "issues"? } }`. In server functions the thrown error reaches the client as an `Error` whose `message` is the same text (the `code` is not preserved; match on message or use REST if you need codes).
 
-Pebble Pay cards (any future expiry, any 3-digit CVC): `4242424242424242` Visa ok, `5555555555554444` Mastercard ok, `4000000000000002` "Your card was declined.", `4000000000009995` "Your card has insufficient funds.", any other valid-Luhn number "Your card was declined.", Luhn failure "Your card number is incorrect.", past expiry "Your card has expired.". Only brand, last4, expiry are stored.
+Mirchi Pay cards (any future expiry, any 3-digit CVC): `4242424242424242` Visa ok, `5555555555554444` Mastercard ok, `4000000000000002` "Your card was declined.", `4000000000009995` "Your card has insufficient funds.", any other valid-Luhn number "Your card was declined.", Luhn failure "Your card number is incorrect.", past expiry "Your card has expired.". Only brand, last4, expiry are stored.
 
 ## Actor
 
@@ -99,7 +99,7 @@ Auth:
 `activity_log` (D1) is the per-account timeline behind Account → Activity. It is not `shop_events`.
 
 - Write: `logActivity(entry)` (fire and forget via `waitUntil`; swallows errors), `tracked(opts, fn)` (times `fn`, logs the outcome as "Tried to ... · reason" on failure), `afterResponse(job)`. Channel, user agent and country come from the request's AsyncLocalStorage scope (`runInScope`, set in `src/server.ts`); the request helpers call `noteAuthed` so the scope knows who the caller was.
-- Capture points: REST via `beginRestTap`/`finishRestTap` in `src/server.ts` (`src/server/agent/activity.ts`; skips `/api/v1/activity`, `auth`, `api-keys`, `agents`, `me/2fa`), Markdown via `trackMarkdown`, MCP tool calls in `agent/mcp.ts` `register()`, handshake methods in `mcpHandler`, `tasks/*` and `events/*` in `agent/extensions.ts` (empty `events/poll` is not logged), OAuth in `agent/consent.ts` and the provider's `tokenExchangeCallback`, sign-in in `shop/auth.ts`, keys and agents in `shop/agents.ts`, owner actions in `fns/{checkout,wallet,orders,payment-links}.ts`. WebMCP sends `X-Pebble-Client: webmcp` and `X-Pebble-Tool`.
+- Capture points: REST via `beginRestTap`/`finishRestTap` in `src/server.ts` (`src/server/agent/activity.ts`; skips `/api/v1/activity`, `auth`, `api-keys`, `agents`, `me/2fa`), Markdown via `trackMarkdown`, MCP tool calls in `agent/mcp.ts` `register()`, handshake methods in `mcpHandler`, `tasks/*` and `events/*` in `agent/extensions.ts` (empty `events/poll` is not logged), OAuth in `agent/consent.ts` and the provider's `tokenExchangeCallback`, sign-in in `shop/auth.ts`, keys and agents in `shop/agents.ts`, owner actions in `fns/{checkout,wallet,orders,payment-links}.ts`. WebMCP sends `X-Nimbu-Client: webmcp` and `X-Nimbu-Tool`.
 - Pure parts (unit tested): `activity-core.ts` (`redact`, `serializeInput`, `matchApiRoute`, `summarize`, `failureReason`) and `agent-identity.ts` (`identifyAgent`, data-driven `AGENTS` registry: add a vendor or your own agent as one entry).
 - Read: `listActivity(userId, { after, before, limit, agent, app, vendor, channels, errorsOnly })` returns `{ items (newest first), hasMore, cursor }`; `listActivityActors`, `listActivityApps`.
 - `agent_limits.client_info` remembers the MCP `initialize` clientInfo per connected client, because the server is stateless.

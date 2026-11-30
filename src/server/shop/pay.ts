@@ -3,7 +3,7 @@ import { db } from "@/db"
 import { paymentMethods } from "@/db/schema"
 import { newId, ShopError } from "./errors"
 
-/** Pebble Pay: the shop's in-house card processor. Only brand, last4 and expiry are ever stored. */
+/** Mirchi Pay: the shop's in-house card processor. Only brand, last4 and expiry are ever stored. */
 
 export interface CardInput {
   number: string
@@ -50,7 +50,7 @@ function checkExpiry(month: number, year: number) {
   return y
 }
 
-/** Validate and authorise a card with Pebble Pay. Throws a 402 `payment_declined` ShopError when it fails. */
+/** Validate and authorise a card with Mirchi Pay. Throws a 402 `payment_declined` ShopError when it fails. */
 export function authorizeCard(card: CardInput): ChargedCard {
   const digits = card.number.split(" ").join("").split("-").join("")
   if (!/^\d{12,19}$/.test(digits) || !luhn(digits))
@@ -73,7 +73,7 @@ export function authorizeCard(card: CardInput): ChargedCard {
 }
 
 /**
- * Pebble Pay takes a moment to answer, like a real card network: 3-4 seconds,
+ * Mirchi Pay takes a moment to answer, like a real card network: 3-4 seconds,
  * for approvals and declines alike. Applies to every door (web, REST, MCP, WebMCP).
  */
 export function paymentProcessingDelay() {

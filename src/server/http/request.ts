@@ -60,7 +60,7 @@ export async function getActorFromRequest(request: Request, via: Via = "api"): P
   if (!user) return null
   // In-page agents (WebMCP) act through the signed-in session and label themselves.
   // Only honoured for session auth, never for API keys.
-  const declared = request.headers.get("x-pebble-via")
+  const declared = request.headers.get("x-nimbu-via")
   const sessionVia: Via = declared === "webmcp" ? "webmcp" : via
   const authed: Authed = { user, actor: { userId: user.id, via: sessionVia }, method: "session" }
   noteAuthed(authed)

@@ -4,7 +4,9 @@ import type { CategorySlug } from "@/data/catalog"
 import {
   FREE_SHIPPING_THRESHOLD,
   ShopError,
-  TAX_RATE,
+  GST_RATE,
+  STANDARD_SHIPPING,
+  EXPRESS_SHIPPING,
   formatMoney,
   getCart,
   getProductDetail,
@@ -84,7 +86,7 @@ async function home() {
     listProducts({ sort: "featured", limit: 8 }),
     listProducts({ sort: "new", limit: 4 }),
   ])
-  return `# Pebble & Co.
+  return `# Nimbu Mirchi
 
 Considered homeware: stoneware, linen, oak, glass and lighting for the everyday. Free standard shipping on orders over ${$(FREE_SHIPPING_THRESHOLD)}, 30-day returns.
 
@@ -208,28 +210,28 @@ ${FOOTER}
 
 const SHIPPING = `# Shipping
 
-Orders are packed by hand in our Lisbon and Brooklyn studios and leave within one to two working days. Ceramics and glass travel in recyclable paper and cardboard, never plastic.
+Orders are packed by hand in our Jaipur and Bengaluru warehouses and leave within one to two working days. Brass, glass and terracotta travel in recycled paper and kraft board, never thermocol.
 
 ## Rates and delivery times
 
 | Method | Time | Price |
 | --- | --- | --- |
-| Standard delivery | 4 to 6 business days | $6, free on orders of ${$(FREE_SHIPPING_THRESHOLD)} or more |
-| Express delivery | 1 to 2 business days | $18 |
+| Standard delivery | 4 to 7 working days | ${$(STANDARD_SHIPPING)}, free on orders of ${$(FREE_SHIPPING_THRESHOLD)} or more |
+| Express delivery | 1 to 3 working days in metro cities | ${$(EXPRESS_SHIPPING)} |
 
-Sales tax is ${(TAX_RATE * 100).toFixed(0)}% of the subtotal. Orders placed before 1pm Eastern on a working day usually go out the same day. International destinations (Canada, UK, EU, rest of world) are quoted at checkout, with duties calculated in advance.
+All prices include GST (${(GST_RATE * 100).toFixed(0)}% on most of the catalogue), and every order comes with a GST invoice in the box. Orders placed before 1pm IST on a working day usually go out the same day. We deliver to over 19,000 PIN codes across India. The North-East, Ladakh, Andaman and Nicobar and Lakshadweep can take three to five extra days. We do not ship outside India yet.
 
 ## Large and fragile pieces
 
-Floor lamps, oak furniture and planters over 10 kg ship on a freight service with a two-person drop to your door where available. We email a delivery window before they leave us.
+Floor lamps, sheesham furniture and planters over 10 kg travel with a surface freight partner and a two-person drop to your door where available. We message you a delivery window before they leave us.
 
 ## Tracking
 
-You receive a tracking link by email as soon as your parcel is collected. Orders with several items sometimes arrive in more than one box. You are only charged shipping once.
+You get a tracking link by SMS and email as soon as your parcel is picked up. Orders with several items sometimes arrive in more than one box. You are only charged shipping once.
 
 ## Something wrong with your delivery?
 
-If a parcel arrives damaged or goes missing, write to hello@pebbleandco.com within 14 days with your order number and a photo. We will send a replacement or refund you in full. See also [returns](/returns).
+If a parcel arrives damaged or goes missing, write to hello@nimbumirchi.in within 7 days with your order number and an unboxing photo or video. We will send a replacement or refund you in full. See also [returns](/returns).
 
 ${FOOTER}
 `
@@ -240,22 +242,18 @@ If something is not right for your home, send it back within 30 days of delivery
 
 ## How to return an order
 
-- Email hello@pebbleandco.com with your order number and the items you would like to return (agents can use the \`request_refund\` MCP tool or \`POST /api/v1/orders/{number}/refund-request\`).
-- We reply within one working day with a prepaid label (US orders) or return instructions (international).
-- Pack the items in their original packaging where you can, and drop the parcel at any carrier location.
-- Your refund is issued to the original payment method, or to your Pebble & Co. wallet if you prefer, within 3 working days of the parcel reaching us.
+- Email hello@nimbumirchi.in with your order number and the items you would like to return (agents can use the \`request_refund\` MCP tool or \`POST /api/v1/orders/{number}/refund-request\`).
+- We reply within one working day and book a free reverse pickup from your address. Where reverse pickup does not reach your PIN code, ship it back yourself and we reimburse up to ₹150.
+- Pack the items in their original packaging where you can.
+- Your refund goes to the original payment method (UPI, card or netbanking), or to your Nimbu Mirchi wallet if you prefer, within 3 working days of the parcel reaching us.
 
 ## What we can accept
 
-Items must be unused, unwashed and in saleable condition. Linen and towels that have been laundered cannot be returned unless faulty. Candles, and anything made to order or engraved, are final sale.
-
-## Costs
-
-US returns are free. For international orders the return postage is paid by you, and original shipping charges are not refunded unless the item was faulty or sent in error.
+Items must be unused, unwashed and in saleable condition. Cotton and towels that have been washed cannot be returned unless faulty. Incense, candles, diyas and the nimbu-mirchi charm itself are final sale, for reasons that become obvious after about a week.
 
 ## Damaged or faulty items
 
-A chip, crack, or a defect that affects use: email a photo within 14 days of delivery and we will replace it or refund it in full, including shipping. You do not need to send the damaged item back.
+A dent, crack, or a defect that affects use: email an unboxing photo or video within 7 days of delivery and we will replace it or refund it in full, including shipping. You do not need to send the damaged item back.
 
 ## Exchanges
 
@@ -270,52 +268,52 @@ ${FOOTER}
 
 const HELP = `# Help and contact
 
-Most questions are answered below. A real person reads every message and replies within one working day: hello@pebbleandco.com, Monday to Friday, 9am to 5pm Eastern.
+Most questions are answered below. A real person reads every message and replies within one working day: hello@nimbumirchi.in, Monday to Saturday, 10am to 7pm IST.
 
 ## Frequently asked
 
-**Where is my order?** Once your parcel is collected you will get an email with a tracking link. Standard delivery within the US takes 4 to 6 business days. See [shipping](/shipping).
+**Where is my order?** Once your parcel is picked up you get a tracking link by SMS and email. Standard delivery takes 4 to 7 working days. See [shipping](/shipping).
 
 **Can I change or cancel my order?** Orders that have not shipped can be cancelled from your account. After that you can return it instead.
 
-**How do I pay?** At checkout you can pay by card with Pebble Pay, or from your Pebble & Co. wallet balance. We only keep the card brand, last four digits and expiry.
+**How do I pay?** At checkout you can pay online with UPI, cards or netbanking, or from your Nimbu Mirchi wallet balance. We never see or store your full card number.
 
-**What is the wallet?** Every account has a wallet, a store balance in US dollars that you top up with a card. It is the quickest way to check out, refunds can go straight back to it, and it is how connected agents pay: you can set per-order and monthly spending limits for each agent.
+**Do you have cash on delivery?** Not yet. Our delivery partners would like it, our accountant would not.
 
-**Are the colours accurate?** We photograph in daylight and do not retouch colour, but glazes and dyes vary between batches and screens. If a piece looks different in your home, you can return it within 30 days.
+**What is the wallet?** Every account has a wallet, a store balance in rupees that you top up online. It is the quickest way to check out, refunds can go straight back to it, and it is how connected agents pay: you can set per-order and monthly spending limits for each agent.
 
-**Is stoneware dishwasher safe?** All of our stoneware is dishwasher and microwave safe unless the product page says otherwise. Avoid moving a piece straight from the freezer to a hot oven.
+**Are the colours accurate?** We photograph in daylight and do not retouch colour, but natural dyes, brass and hand-glazed pieces vary between batches and screens. If a piece looks different in your home, you can return it within 30 days.
 
-**How do I wash linen?** Machine wash warm (40°C) on a gentle cycle, tumble dry low or line dry. Skip fabric softener.
+**How do I care for brass?** Wipe it dry after use. To bring back the shine, rub with half a lemon and a pinch of salt, rinse and dry. Yes, the lemon is on brand.
 
-**Do you ship internationally?** Yes, to Canada, the UK, the EU and most other countries. See [shipping](/shipping).
+**Is the nimbu-mirchi charm real?** Yes. The lemon and chillies are fresh and dry out in about a week, which is the point. Refill packs ship every Saturday.
 
-**How do returns work?** You have 30 days from delivery. See [returns](/returns).
+**Do you ship outside India?** Not yet. We deliver to over 19,000 PIN codes in India. See [shipping](/shipping).
 
-**Can I buy a gift card?** Not yet. For a gift, add a note at checkout and we will leave the price off the packing slip.
+**How do returns work?** You have 30 days from delivery and we book a free reverse pickup. See [returns](/returns).
 
 ${FOOTER}
 `
 
 const ABOUT = `# Our story
 
-Pebble & Co. started in 2019 in a rented flat in Lisbon, when two friends could not find a mug they wanted to drink from every day.
+Nimbu Mirchi started in 2021 in a rented flat in Jaipur, when two cousins hung a lemon and seven chillies on their new front door and the landlord said it was the only honest piece of decor in the building.
 
-Mina had spent years in restaurant kitchens. Tomás ran a small design studio. A family pottery outside Porto agreed to make fifty mugs to Mina's specification: a rounded base, a thick lip, a reactive blue that breaks to green in daylight. They sold out in nine days.
+Meher had spent years sourcing for export houses. Kabir ran a small design studio. Between them they owned a lot of brass that tarnished overnight, bedsheets that bled in the first wash and planters that cracked in the first summer. A family of brass casters in Moradabad agreed to make fifty lotas to Meher's drawing. They sold out in nine days, mostly to aunties.
 
 ## How we choose
 
-We add a piece only after it has lived in our own homes for a season. If it chips in the first month, if the lid sticks, if it looks better in the photograph than on the shelf, it does not go on sale. That is why the catalogue is small and changes slowly.
+We add a piece only after it has survived one monsoon, one Diwali and one visit from our nephew. If it rusts, if the lid sticks, if it looks better in the photograph than on the shelf, it does not go on sale. That is why the catalogue is small and changes slowly.
 
 ## The people who make it
 
-Our stoneware comes from two family-run potteries in northern Portugal. Linen is woven in Lithuania and washed in Latvia. Oak is milled in Poland from FSC-certified forests, and the glass is blown in a studio in Småland. We visit each workshop every year.
+Brass and kansa come from casters in Moradabad. Terracotta and blue pottery from Khurja and Kutch. Block-print cotton from printers in Bagru and Sanganer. Lacquered toys from turners in Channapatna, and sheesham and mango wood from carvers in Saharanpur. We visit every workshop each year, and we pay on delivery rather than haggling over price.
 
 ## Made to last, wrapped to match
 
-Every box is packed in recyclable paper and board. We repair what we can: chipped glaze can be re-fired, oak can be re-oiled, and we will tell you how. If something does fail, we replace it.
+Every box is packed in recycled paper and kraft board. We repair what we can: brass can be re-polished, wood can be re-oiled, and we will tell you how. If something does fail, we replace it.
 
-[Start with the mug](/c/tableware)
+[Start with the charm](/c/living)
 
 ${FOOTER}
 `
@@ -330,7 +328,7 @@ ${c.lines
   .map((l) => `- ${l.qty} x [${l.name}](/p/${l.productSlug}) (${Object.values(l.options).join(" / ") || "standard"}) \`${l.sku}\` — ${$(l.lineTotal)}${l.issue ? ` — **${l.issue}**` : ""}`)
   .join("\n")}
 
-Subtotal: ${$(c.subtotal)}. Shipping and tax are calculated at checkout (standard shipping is free over ${$(FREE_SHIPPING_THRESHOLD)}).
+Subtotal: ${$(c.subtotal)}. Prices include GST. Shipping is calculated at checkout (standard shipping is free over ${$(FREE_SHIPPING_THRESHOLD)}).
 
 ${FOOTER}
 `
@@ -444,14 +442,14 @@ ${l.lines.map((i) => `- ${i.qty} x [${i.name}](/p/${i.productSlug}) (${Object.va
 | --- | --- |
 | Subtotal | ${$(l.subtotal)} |
 | ${l.shippingMethod.label} | ${l.shippingCost ? $(l.shippingCost) : "Free"} |
-| Tax | ${$(l.tax)} |
+| GST (included) | ${$(l.tax)} |
 | **Total** | **${$(l.total)}** |
 
 ## Delivery
 
 ${a.fullName}, ${a.line1}${a.line2 ? `, ${a.line2}` : ""}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country}
 
-${l.status === "open" ? "The account owner pays on this page in a browser, with a card or the Pebble wallet, or declines. Agents follow along with `wait_for_payment` (MCP) or `GET /api/v1/payment-links/{id}/wait`.\n\n" : ""}${FOOTER}
+${l.status === "open" ? "The account owner pays on this page in a browser, with a card or the Mirchi wallet, or declines. Agents follow along with `wait_for_payment` (MCP) or `GET /api/v1/payment-links/{id}/wait`.\n\n" : ""}${FOOTER}
 `)
 }
 

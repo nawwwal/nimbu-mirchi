@@ -61,7 +61,7 @@ export const listAgents = createServerFn({ method: "GET" }).handler(async () => 
   return list.map((a) => ({ ...a, app: apps.get(a.clientId) ?? null }))
 })
 
-/** Limits are cents; null clears a limit. */
+/** Limits are paise; null clears a limit. */
 export const setAgentLimits = createServerFn({ method: "POST" })
   .inputValidator(idInput.extend({ limits: agentLimitsInput }))
   .handler(async ({ data }) => {

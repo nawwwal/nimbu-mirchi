@@ -1,5 +1,5 @@
-export const TAX_RATE = 0.08
-export const FREE_SHIPPING_THRESHOLD = 12_000
+export const GST_RATE = 0.18
+export const FREE_SHIPPING_THRESHOLD = 149_900
 
 export type ShippingMethodId = "standard" | "express"
 
@@ -10,22 +10,30 @@ export const SHIPPING_METHODS: Record<
   standard: {
     id: "standard",
     label: "Standard delivery",
-    description: "4 to 6 business days. Free on orders of $120 or more.",
+    description: "4 to 7 working days. Free on orders of ₹1,499 or more.",
   },
   express: {
     id: "express",
     label: "Express delivery",
-    description: "1 to 2 business days.",
+    description: "1 to 3 working days in metro cities.",
   },
 }
 
+export const STANDARD_SHIPPING = 9_900
+export const EXPRESS_SHIPPING = 24_900
+
 export function shippingCost(method: ShippingMethodId, subtotal: number) {
-  if (method === "express") return 1_800
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 600
+  if (method === "express") return EXPRESS_SHIPPING
+  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING
 }
 
-export const taxFor = (subtotal: number) => Math.round(subtotal * TAX_RATE)
+export const taxFor = (subtotal: number) => Math.round(subtotal - subtotal / (1 + GST_RATE))
 
-export function formatMoney(cents: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100)
+export function formatMoney(paise: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: paise % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(paise / 100)
 }

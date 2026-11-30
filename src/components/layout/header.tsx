@@ -13,7 +13,7 @@ export function AnnouncementBar() {
   return (
     <div className="bg-ink text-paper">
       <Container className="flex h-9 items-center justify-center text-center text-[0.8125rem] tracking-wide">
-        <p>Free shipping on orders over $120 · 30-day returns</p>
+        <p>Free shipping on orders over ₹1,499 · Easy 30-day returns</p>
       </Container>
     </div>
   )
@@ -57,7 +57,7 @@ export function Header() {
           {menuOpen ? <XIcon size={22} /> : <ListIcon size={22} />}
         </button>
 
-        <Link to="/" className="font-display text-2xl tracking-tight whitespace-nowrap" aria-label="Pebble & Co. home">
+        <Link to="/" className="font-display text-2xl tracking-tight whitespace-nowrap" aria-label="Nimbu Mirchi home">
           Pebble <span className="text-clay">&amp;</span> Co.
         </Link>
 

@@ -38,7 +38,7 @@ function buildJsonLd(p: Product, origin: string) {
     sku: p.variants[0]?.sku,
     url,
     category: getCategory(p.category)?.name,
-    brand: { "@type": "Brand", name: "Pebble & Co." },
+    brand: { "@type": "Brand", name: "Nimbu Mirchi" },
     ...(p.reviewCount > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviewCount } }
       : {}),
@@ -208,7 +208,7 @@ function ProductPage() {
           ) : null}
 
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
-            <li>Free shipping over $120</li>
+            <li>Free shipping over ₹1,499</li>
             <li>30-day returns</li>
           </ul>
 
@@ -225,7 +225,7 @@ function ProductPage() {
             </Accordion>
             <Accordion title="Shipping & returns">
               <p>
-                Orders ship within 1–2 working days. Free standard shipping over $120, and free returns within 30 days.{" "}
+                Orders ship within 1–2 working days. Free standard shipping over ₹1,499, and free reverse pickup within 30 days.{" "}
                 <Link to="/shipping" className="underline underline-offset-4">Shipping</Link> ·{" "}
                 <Link to="/returns" className="underline underline-offset-4">Returns</Link>
               </p>

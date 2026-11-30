@@ -14,7 +14,7 @@ export const Route = createFileRoute("/signin/")({
   beforeLoad: ({ context, search }) => {
     if (context.viewer.user && !search.redirect) throw redirect({ to: "/account" })
   },
-  head: () => pageHead({ title: "Sign in", description: "Sign in to your Pebble & Co. account to see your orders, wallet and saved details." }),
+  head: () => pageHead({ title: "Sign in", description: "Sign in to your Nimbu Mirchi account to see your orders, wallet and saved details." }),
   component: SignIn,
 })
 
@@ -57,7 +57,7 @@ function SignIn() {
       intro="Sign in to see your orders, wallet and saved details."
       footer={
         <>
-          New to Pebble &amp; Co.?{" "}
+          New to Nimbu Mirchi?{" "}
           <Link to="/signup" search={{ redirect: target }} className="font-medium text-ink underline underline-offset-4">Create an account</Link>
         </>
       }

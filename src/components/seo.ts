@@ -1,4 +1,4 @@
-const SITE = "Pebble & Co."
+const SITE = "Nimbu Mirchi"
 
 export function pageHead(opts: {
   title?: string

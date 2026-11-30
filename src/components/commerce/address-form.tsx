@@ -1,4 +1,5 @@
 import { Input, Select } from "@/components/ui/field"
+import { INDIAN_STATES } from "@/data/india"
 import { FieldError } from "./panel"
 
 export interface AddressDraft {
@@ -12,26 +13,19 @@ export interface AddressDraft {
   phone: string
 }
 
-export const emptyAddress: AddressDraft = { fullName: "", line1: "", line2: "", city: "", region: "", postalCode: "", country: "US", phone: "" }
+export const emptyAddress: AddressDraft = { fullName: "", line1: "", line2: "", city: "", region: "", postalCode: "", country: "IN", phone: "" }
 
-export const COUNTRIES: Array<[string, string]> = [
-  ["US", "United States"],
-  ["CA", "Canada"],
-  ["GB", "United Kingdom"],
-  ["AU", "Australia"],
-  ["IE", "Ireland"],
-  ["DE", "Germany"],
-  ["FR", "France"],
-  ["NL", "Netherlands"],
-]
+export const countryName = (code: string) => (code === "IN" ? "India" : code)
 
 export function validateAddress(a: AddressDraft) {
   const errors: Partial<Record<keyof AddressDraft, string>> = {}
   if (!a.fullName.trim()) errors.fullName = "Enter a full name."
-  if (!a.line1.trim()) errors.line1 = "Enter a street address."
+  if (!a.line1.trim()) errors.line1 = "Enter a house number and street."
   if (!a.city.trim()) errors.city = "Enter a city."
-  if (!a.region.trim()) errors.region = "Enter a state or region."
-  if (a.postalCode.trim().length < 2) errors.postalCode = "Enter a postal code."
+  if (!a.region) errors.region = "Choose a state or union territory."
+  if (!/^[1-9][0-9]{5}$/.test(a.postalCode.trim())) errors.postalCode = "Enter a 6-digit PIN code."
+  const phone = a.phone.replace(/[\s-]/g, "").replace(/^(\+91|0)/, "")
+  if (phone && !/^[6-9][0-9]{9}$/.test(phone)) errors.phone = "Enter a 10-digit mobile number."
   return errors
 }
 
@@ -69,12 +63,12 @@ export function AddressForm({
         <FieldError>{errors.fullName}</FieldError>
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor={`${idPrefix}-line1`} className={label}>Address</label>
+        <label htmlFor={`${idPrefix}-line1`} className={label}>Flat, house no., building, street</label>
         <Input id={`${idPrefix}-line1`} name="address-line1" autoComplete="shipping address-line1" value={value.line1} onChange={set("line1")} aria-invalid={!!errors.line1} />
         <FieldError>{errors.line1}</FieldError>
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor={`${idPrefix}-line2`} className={label}>Apartment, suite, etc. <span className="font-normal text-ink-3">(optional)</span></label>
+        <label htmlFor={`${idPrefix}-line2`} className={label}>Area, landmark <span className="font-normal text-ink-3">(optional)</span></label>
         <Input id={`${idPrefix}-line2`} name="address-line2" autoComplete="shipping address-line2" value={value.line2} onChange={set("line2")} />
       </div>
       <div>
@@ -83,26 +77,28 @@ export function AddressForm({
         <FieldError>{errors.city}</FieldError>
       </div>
       <div>
-        <label htmlFor={`${idPrefix}-region`} className={label}>State / region</label>
-        <Input id={`${idPrefix}-region`} name="region" autoComplete="shipping address-level1" value={value.region} onChange={set("region")} aria-invalid={!!errors.region} />
+        <label htmlFor={`${idPrefix}-region`} className={label}>State</label>
+        <Select className="block w-full" id={`${idPrefix}-region`} name="region" autoComplete="shipping address-level1" value={value.region} onChange={set("region")} aria-invalid={!!errors.region}>
+          <option value="" disabled>Choose a state</option>
+          {INDIAN_STATES.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </Select>
         <FieldError>{errors.region}</FieldError>
       </div>
       <div>
-        <label htmlFor={`${idPrefix}-zip`} className={label}>Postal code</label>
-        <Input id={`${idPrefix}-zip`} name="postal-code" autoComplete="shipping postal-code" value={value.postalCode} onChange={set("postalCode")} aria-invalid={!!errors.postalCode} />
+        <label htmlFor={`${idPrefix}-zip`} className={label}>PIN code</label>
+        <Input id={`${idPrefix}-zip`} name="postal-code" inputMode="numeric" maxLength={6} autoComplete="shipping postal-code" value={value.postalCode} onChange={set("postalCode")} aria-invalid={!!errors.postalCode} />
         <FieldError>{errors.postalCode}</FieldError>
       </div>
       <div>
-        <label htmlFor={`${idPrefix}-country`} className={label}>Country</label>
-        <Select className="block w-full" id={`${idPrefix}-country`} name="country" autoComplete="shipping country" value={value.country} onChange={set("country")}>
-          {COUNTRIES.map(([code, name]) => (
-            <option key={code} value={code}>{name}</option>
-          ))}
-        </Select>
+        <span className={label}>Country</span>
+        <p className="flex h-11 items-center text-[0.9375rem] text-ink-2">India</p>
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor={`${idPrefix}-phone`} className={label}>Phone <span className="font-normal text-ink-3">(optional, for delivery updates)</span></label>
-        <Input id={`${idPrefix}-phone`} name="tel" type="tel" autoComplete="shipping tel" value={value.phone} onChange={set("phone")} />
+        <label htmlFor={`${idPrefix}-phone`} className={label}>Mobile number <span className="font-normal text-ink-3">(optional, for delivery updates)</span></label>
+        <Input id={`${idPrefix}-phone`} name="tel" type="tel" inputMode="tel" placeholder="+91" autoComplete="shipping tel" value={value.phone} onChange={set("phone")} aria-invalid={!!errors.phone} />
+        <FieldError>{errors.phone}</FieldError>
       </div>
     </div>
   )

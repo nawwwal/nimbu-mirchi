@@ -9,7 +9,7 @@ import { Dialog } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/components/ui/cn"
 import { useToast } from "@/components/ui/toast"
-import { CardForm, PebblePayHeader } from "@/components/commerce/card-form"
+import { CardForm, MirchiPayHeader } from "@/components/commerce/card-form"
 import { ChoiceCard, FieldError, FormError } from "@/components/commerce/panel"
 import { emptyCard, errMsg, formatDateTime, parseCard, type CardErrors } from "@/components/commerce/format"
 import { AccountHeading, Empty, MoneyInput, SubHeading, dollarsToCents } from "@/components/account/parts"
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/account/wallet")({
     const [wallet, cards] = await Promise.all([getWallet(), listPaymentMethods()])
     return { wallet, cards }
   },
-  head: () => pageHead({ title: "Wallet", description: "Your Pebble & Co. wallet balance and transaction history." }),
+  head: () => pageHead({ title: "Wallet", description: "Your Nimbu Mirchi wallet balance and transaction history." }),
   component: Wallet,
 })
 
@@ -165,7 +165,7 @@ function TopUp({ open, onClose, min, max, cards, onDone }: { open: boolean; onCl
           <FieldError>{amountError}</FieldError>
         </fieldset>
         <div>
-          <PebblePayHeader className="mb-3" />
+          <MirchiPayHeader className="mb-3" />
           {cards.length ? (
             <div className="mb-3 grid gap-2">
               {cards.map((c) => (
