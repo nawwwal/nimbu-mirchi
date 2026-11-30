@@ -100,7 +100,7 @@ export async function verifyRazorpayPayment(proof: RazorpayProof, expectedAmount
     throw new ShopError("payment_declined", "This payment belongs to a different order.")
   if (p.amount !== expectedAmount) {
     if (p.status === "captured") await refundRazorpayPayment(p.id, p.amount)
-    throw new ShopError("payment_declined", "Your bag changed while you were paying, so the amounts no longer match, so no order was placed. Any money taken goes back to you through Razorpay.")
+    throw new ShopError("payment_declined", "Your bag changed while you were paying and the amounts no longer match, so no order was placed. Any money taken goes back to you through Razorpay.")
   }
   if (p.status === "authorized") await call(k, "POST", `/payments/${encodeURIComponent(p.id)}/capture`, { amount: p.amount, currency: "INR" })
   else if (p.status !== "captured") throw new ShopError("payment_declined", `Razorpay reports this payment as ${p.status}.`)
