@@ -11,8 +11,8 @@
     "deploy": "cf deploy",
     "cf-typegen": "cf workers types",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "cf d1 migrations apply c392110c-000e-436d-8ac8-b571492d4d80 --local --persist-to .cloudflare/state --dir drizzle",
-    "db:migrate:prod": "cf d1 migrations apply c392110c-000e-436d-8ac8-b571492d4d80 --dir drizzle",
+    "db:migrate": "cf d1 migrations apply 0bd336f3-0a64-4b37-a800-f06fa6edff4f --local --persist-to .cloudflare/state --dir drizzle",
+    "db:migrate:prod": "cf d1 migrations apply 0bd336f3-0a64-4b37-a800-f06fa6edff4f --dir drizzle",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx}\"",
     "typecheck": "cf workers types && tsc --noEmit"
