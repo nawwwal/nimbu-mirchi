@@ -126,7 +126,7 @@ function VisitsPage() {
                     </span>
                     {row.s.detail && <span className="mt-0.5 block truncate font-mono text-xs text-ink-3">{row.s.detail}</span>}
                   </span>
-                  <span className={cn("tabular-nums text-xs", row.s.status >= 400 ? "text-clay-dark" : "text-ink-3")}>
+                  <span className={cn("tabular-nums text-xs", row.s.status >= 400 ? "text-danger" : "text-ink-3")}>
                     {row.s.status} · {row.s.durationMs ?? "?"} ms
                   </span>
                 </li>
@@ -136,9 +136,9 @@ function VisitsPage() {
                   <span className="font-medium">Shop action</span>
                   <span className="min-w-0">
                     {row.a.summary}
-                    {row.a.errorMessage && <span className="mt-0.5 block text-xs text-clay-dark">{row.a.errorMessage}</span>}
+                    {row.a.errorMessage && <span className="mt-0.5 block text-xs text-danger">{row.a.errorMessage}</span>}
                   </span>
-                  {row.a.outcome === "ok" ? <Badge tone="moss">ok</Badge> : <Badge tone="clay">failed</Badge>}
+                  {row.a.outcome === "ok" ? <Badge tone="moss">ok</Badge> : <Badge tone="danger">failed</Badge>}
                 </li>
               ),
             )}
@@ -197,7 +197,7 @@ function VisitsPage() {
                           <CheckCircleIcon size={12} className="mr-1" /> Checked out
                         </Badge>
                       ) : (
-                        <Badge tone="clay">
+                        <Badge tone="danger">
                           <WarningCircleIcon size={12} className="mr-1" /> Checkout failed
                         </Badge>
                       ))}

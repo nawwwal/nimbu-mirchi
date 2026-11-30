@@ -5,6 +5,7 @@ const tones = {
   neutral: "bg-paper-2 text-ink-2",
   clay: "bg-clay-soft text-clay-dark",
   moss: "bg-moss-soft text-moss",
+  danger: "bg-danger-soft text-danger",
   ink: "bg-ink text-paper",
 }
 

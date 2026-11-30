@@ -94,12 +94,14 @@ export async function verifyRazorpayPayment(proof: RazorpayProof, expectedAmount
   const k = requireKeys()
   const expected = await hmacHex(k.keySecret, `${proof.orderId}|${proof.paymentId}`)
   if (expected !== proof.signature)
-    throw new ShopError("payment_declined", "We couldn't confirm this payment with Razorpay. If money left your account, it will be refunded automatically.")
+    throw new ShopError("payment_declined", `We couldn't confirm payment ${proof.paymentId} with Razorpay, so no order was placed. If money left your account, contact the store with this payment id.`)
   const p = await call<RazorpayPayment>(k, "GET", `/payments/${encodeURIComponent(proof.paymentId)}`)
   if (p.order_id !== proof.orderId)
     throw new ShopError("payment_declined", "This payment belongs to a different order.")
-  if (p.amount !== expectedAmount)
-    throw new ShopError("payment_declined", "Your bag changed while you were paying, so the amounts no longer match. If money left your account, it will be refunded automatically.")
+  if (p.amount !== expectedAmount) {
+    if (p.status === "captured") await refundRazorpayPayment(p.id, p.amount)
+    throw new ShopError("payment_declined", "Your bag changed while you were paying, so the amounts no longer match, so no order was placed. Any money taken goes back to you through Razorpay.")
+  }
   if (p.status === "authorized") await call(k, "POST", `/payments/${encodeURIComponent(p.id)}/capture`, { amount: p.amount, currency: "INR" })
   else if (p.status !== "captured") throw new ShopError("payment_declined", `Razorpay reports this payment as ${p.status}.`)
   const claimed = await db
