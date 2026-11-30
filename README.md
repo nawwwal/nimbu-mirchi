@@ -1,32 +1,73 @@
-# Pebble & Co. — an agent-ready shop for testing AI agents
+# Nimbu Mirchi: an Indian homeware store for testing checkouts and AI shoppers
 
-Pebble & Co. looks and works like a real homeware store, but it is a **test
-playground for AI agents**. Nothing is real: no products ship, no money moves,
-and no email or SMS is ever sent. The site itself never says this, on purpose,
-so agents shop it the way they would shop a real store.
+Nimbu Mirchi looks and works like a real Indian homeware shop (kansa thalis,
+kulhads, block-print bedsheets, the door charm it is named after), but nothing
+is real: no products ship, no money moves, and no email or SMS is ever sent.
+The site never says this, on purpose, so people and agents shop it the way
+they would shop a real store.
 
-**Live:** https://pebble-and-co.fayaz.workers.dev
+**Live:** https://nimbu-mirchi.aditya-nawal.workers.dev
 
-**Powered fully by [Cloudflare](https://www.cloudflare.com)**: the site, API,
-MCP servers, OAuth, database and assets all run on the Cloudflare Developer
-Platform, on a single Worker.
+It is a standing playground for three jobs:
+
+1. **Testing Razorpay Checkout.** "UPI, cards & more" at checkout opens
+   Razorpay Checkout in test mode once test keys are added (see below).
+2. **A real-looking store URL for onboarding demos**, for when a flow asks
+   "what's your website?".
+3. **A testing arena for AI shopping agents.** Every visit is logged, signed
+   in or not, so we can see what agents looked at, where they got stuck and
+   whether checkout worked (see "Agent visit log").
+
+## Credit
+
+Nimbu Mirchi is a re-skin of **Pebble & Co.** by
+[Fayaz Ahmed](https://github.com/fayazara), from
+[fayazara/agent-playground](https://github.com/fayazara/agent-playground)
+(forked at `e0d0b70`), used with his permission. Everything clever about the
+agent side (the MCP servers, OAuth with spending limits, WebMCP, Markdown
+pages, the wallet, payment links and the activity log) is his work. What
+changed here: the Indian catalogue and copy, rupees with GST included,
+Indian addresses and PIN codes, the colours, Razorpay test-mode checkout and
+the store-wide visit log.
 
 It gives agents every door a modern shop can offer:
 
 | Door | Where | Notes |
 | --- | --- | --- |
 | HTML storefront | `/` | Real accounts, bag, checkout, orders, account area |
-| Markdown | any page with `Accept: text/markdown` or a `.md` suffix (`/p/pebble-mug.md`) | `Link: rel="alternate"` + `Vary: Accept` on HTML |
+| Markdown | any page with `Accept: text/markdown` or a `.md` suffix (`/p/nimbu-mirchi-door-charm.md`) | `Link: rel="alternate"` + `Vary: Accept` on HTML |
 | MCP (OAuth 2.1) | `/mcp` | Streamable HTTP, dynamic client registration, consent screen with spending limits |
 | MCP (public) | `/mcp/public` | Read-only catalogue tools, no sign-in |
 | WebMCP | in the page | `document.modelContext.registerTool` (falls back to `navigator.modelContext`); same tools as MCP plus `get_current_page` / `navigate`; checkout asks the person to confirm |
 | REST | `/api/v1/*`, spec at `/openapi.json` | Session cookie or `Authorization: Bearer pk_live_…` (Account → Agents & API) |
 | Discovery | `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, `/.well-known/api-catalog`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/.well-known/mcp.json` | |
 
+## Razorpay Checkout (test mode)
+
+Checkout shows a "UPI, cards & more" tab that opens Razorpay Checkout when the
+Worker has Razorpay **test** keys. Without them the tab is hidden and the shop
+falls back to Mirchi Pay and the wallet, so nothing breaks.
+
+```bash
+cf workers secrets update RAZORPAY_KEY_ID --worker nimbu-mirchi --text rzp_test_xxxxxxxx
+cf workers secrets update RAZORPAY_KEY_SECRET --worker nimbu-mirchi --text xxxxxxxxxxxxxxxx
+```
+
+Only keys starting with `rzp_test_` are accepted; live keys are ignored. The
+server creates a Razorpay order for the exact bag total, opens Checkout, then
+checks the payment signature (HMAC-SHA256), fetches the payment to confirm the
+order and amount, captures it if it is only authorised, and places the order.
+If placing the order fails after payment, the payment is refunded. Cancelling
+an order refunds it through Razorpay. Closing Checkout shows "Payment cancelled.
+Nothing was charged." and a failed payment shows Razorpay's own reason.
+
+Agents still pay only from the wallet, as in the original.
+
 ## Payments (simulated)
 
-Checkout runs through **Pebble Pay**, an in-house fake processor. Only these
-cards work; any future expiry and any 3-digit CVC:
+Card checkout runs through **Mirchi Pay**, an in-house fake processor that
+takes 3 to 4 seconds like a real one. Only these cards work; any future expiry
+and any 3-digit CVC:
 
 | Card | Result |
 | --- | --- |
@@ -88,7 +129,8 @@ do, in order: MCP tool calls and protocol methods (`initialize`, `tools/list`,
 authenticated Markdown reads, OAuth (consent, token issued or refreshed, agent
 paused, limits changed or disconnected), sign-in (including failed attempts, 2FA,
 sign-out, API keys) and the owner's own checkout, payments, top-ups and cancels.
-Anonymous traffic (`/mcp/public`) and the feed's own polling are not recorded.
+Anonymous traffic (`/mcp/public`) and the feed's own polling are not recorded
+here; the agent visit log below covers those.
 
 - Stored in D1 `activity_log` (separate from `shop_events`, which stays
   state-changes only). Rows are written in `waitUntil` and never fail a request.
@@ -104,6 +146,33 @@ Anonymous traffic (`/mcp/public`) and the feed's own polling are not recorded.
 - Live: the page polls every 2.5 s with `after=<seq>` and pauses while the tab is hidden.
   `GET /api/v1/activity?after=&before=&agent=&app=&channel=&errors=` (session or key with
   `read`) serves the same data; `/account/activity.md` is the Markdown version.
+
+## Agent visit log
+
+The activity log above only sees signed-in accounts. Most agents that visit a
+store never sign in, so Nimbu Mirchi also records **every request** in D1
+`visit_log`: pages, Markdown reads, discovery files (`llms.txt`, sitemap,
+`.well-known/*`), REST calls, server actions, OAuth and both MCP servers, with
+the MCP tool name and arguments for each call.
+
+Each row keeps the time, a visitor id (a hash of IP, user agent and day; the
+IP itself is not stored), the account if signed in, channel, method, path,
+status, duration, user agent, country, referer and which agent it was
+(Claude, ChatGPT, Perplexity, a script...) using the same identification as
+the activity log. A request counts as an agent unless it comes from a normal
+browser with no agent markers. Rows are kept 30 days.
+
+Read it at **`/visits?key=<VISITS_KEY>`**: visitors from the last 7 days with
+their channels, request count, errors and whether a checkout went through.
+Open one to see its steps in order, merged with that account's checkout,
+payment and wallet actions. "Include people in browsers" shows everyone.
+The page is not linked anywhere and is `noindex`; without the key it says the
+page isn't available.
+
+```bash
+cf workers secrets update VISITS_KEY --worker nimbu-mirchi --text "$(openssl rand -hex 16)"
+cf d1 query <database-id> --sql "select created_at, channel, path, detail, status, agent_label from visit_log order by seq desc limit 50"
+```
 
 ## How it works
 
@@ -160,9 +229,9 @@ request
 
 ```bash
 # Claude Code
-claude mcp add --transport http pebble https://pebble-and-co.fayaz.workers.dev/mcp
+claude mcp add --transport http nimbu-mirchi https://nimbu-mirchi.aditya-nawal.workers.dev/mcp
 # Read-only, no sign-in
-claude mcp add --transport http pebble-public https://pebble-and-co.fayaz.workers.dev/mcp/public
+claude mcp add --transport http nimbu-mirchi-public https://nimbu-mirchi.aditya-nawal.workers.dev/mcp/public
 ```
 
 Sign-in security to test against: passwords (PBKDF2), lockout after 5 wrong
@@ -173,7 +242,7 @@ sessions and API keys.
 
 ```bash
 pnpm install
-pnpm dev            # applies local D1 migrations, then http://localhost:3000
+pnpm dev            # Node 24 (see .nvmrc); applies local D1 migrations, then http://localhost:3000
 pnpm typecheck
 pnpm build
 ```
@@ -182,9 +251,9 @@ Type is [Katagami](https://katagami.kevinliu.studio) (Serif for headings, Sans f
 text, Mono for keys and URLs), self-hosted from `public/fonts/katagami/` as a
 Latin subset under the SIL Open Font License (`OFL.txt` alongside).
 
-Product images were generated with Replicate (`google/nano-banana-2-lite`):
-`REPLICATE_API_TOKEN=… scripts/generate-images.sh` regenerates any missing
-image from `scripts/image-prompts.json`.
+Product, category and hero images were generated with Gemini:
+`GEMINI_API_KEY=… scripts/generate-images.sh` regenerates any missing image
+from `scripts/image-prompts.json`.
 
 ## Deploy
 
@@ -193,7 +262,7 @@ pnpm db:migrate:prod   # apply migrations to the remote D1 database
 pnpm run deploy
 ```
 
-Bindings (`cloudflare.config.ts`): `DB` (D1 `pebble-shop-db`) and `OAUTH_KV`
+Bindings (`cloudflare.config.ts`): `DB` (D1 `nimbu-mirchi-db`) and `OAUTH_KV`
 (KV, OAuth clients/grants/tokens). No Durable Objects: MCP runs statelessly with
 the Agents SDK's `createMcpHandler`, wrapped by
 `@cloudflare/workers-oauth-provider` in `src/server.ts`.
@@ -207,7 +276,7 @@ src/server/fns/          server functions for the UI
 src/server/agent/        MCP tools, consent screen, Markdown, discovery
 src/routes/api/v1/       REST API
 src/webmcp/              in-page WebMCP tools
-src/data/                catalogue (40 products) and types
+src/data/                catalogue (Indian homeware), Indian states, and types
 src/components/          storefront design system
 PLAN.md                  original plan (runs, scoring and traps are not built yet)
 ```
