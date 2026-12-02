@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { LockSimpleIcon, TrashIcon } from "@phosphor-icons/react"
 import { getCart, removeFromCart, updateCartItem } from "@/server/fns/cart"
-import { getQuote } from "@/server/fns/checkout"
+import { FREE_SHIPPING_THRESHOLD } from "@/server/shop/money"
 import { formatPrice } from "@/data/catalog"
 import { Container } from "@/components/ui/container"
 import { buttonClass } from "@/components/ui/button"
@@ -19,8 +19,7 @@ import { pageHead } from "@/components/seo"
 
 export const Route = createFileRoute("/cart")({
   loader: async () => {
-    const [cart, quote] = await Promise.all([getCart(), getQuote({ data: {} })])
-    return { cart, threshold: quote.freeShippingThreshold }
+    return { cart: await getCart(), threshold: FREE_SHIPPING_THRESHOLD }
   },
   head: () => pageHead({ title: "Your bag", description: "Review the pieces in your bag before checkout." }),
   component: CartPage,

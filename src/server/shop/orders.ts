@@ -73,10 +73,22 @@ function paymentLabel(o: { paidWith: string; cardBrand: string | null; cardLast4
   return `${o.cardBrand} •••• ${o.cardLast4}`
 }
 
+async function orderChildren(ids: string[]) {
+  const [items, requests] = await Promise.all([
+    db.select().from(orderItems).where(inArray(orderItems.orderId, ids)).all(),
+    db.select().from(refundRequests).where(inArray(refundRequests.orderId, ids)).all(),
+  ])
+  return { items, requests }
+}
+
 export async function toOrderView(row: OrderRow) {
-  const r = await syncStatus(row)
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, r.id)).all()
-  const requests = await db.select().from(refundRequests).where(eq(refundRequests.orderId, r.id)).all()
+  const [r, c] = await Promise.all([syncStatus(row), orderChildren([row.id])])
+  return orderView(r, c.items, c.requests)
+}
+
+type OrderChildren = Awaited<ReturnType<typeof orderChildren>>
+
+function orderView(r: OrderRow, items: OrderChildren["items"], requests: OrderChildren["requests"]) {
   return {
     number: r.number,
     status: r.status as OrderStatus,
@@ -127,7 +139,15 @@ export async function listOrders(userId: string, opts: { limit?: number; offset?
     .limit(Math.min(opts.limit ?? 50, 100))
     .offset(opts.offset ?? 0)
     .all()
-  return Promise.all(rows.map(toOrderView))
+  if (!rows.length) return []
+  const [synced, c] = await Promise.all([Promise.all(rows.map(syncStatus)), orderChildren(rows.map((r) => r.id))])
+  return synced.map((r) =>
+    orderView(
+      r,
+      c.items.filter((i) => i.orderId === r.id),
+      c.requests.filter((q) => q.orderId === r.id),
+    ),
+  )
 }
 
 async function ownedOrder(userId: string, number: string) {

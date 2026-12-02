@@ -60,11 +60,21 @@ async function ensureCart(owner: CartOwner) {
 const touch = (cartId: string) =>
   db.update(carts).set({ updatedAt: Date.now() }).where(eq(carts.id, cartId))
 
+function ownedCart(owner: CartOwner) {
+  if (owner.userId) return eq(carts.userId, owner.userId)
+  if (owner.guestCartId) return and(eq(carts.id, owner.guestCartId), isNull(carts.userId))
+  return undefined
+}
+
 export async function getCart(owner: CartOwner): Promise<CartView> {
-  const cart = await findCart(owner)
-  if (!cart) return { cartId: null, lines: [], itemCount: 0, subtotal: 0, hasIssues: false }
-  const items = await db.select().from(cartItems).where(eq(cartItems.cartId, cart.id)).all()
-  const avail = await getAvailability(items.map((i) => i.sku))
+  const match = ownedCart(owner)
+  const rows = match
+    ? await db.select({ cartId: carts.id, item: cartItems }).from(carts).leftJoin(cartItems, eq(cartItems.cartId, carts.id)).where(match).all()
+    : []
+  const cartId = rows[0]?.cartId
+  if (!cartId) return { cartId: null, lines: [], itemCount: 0, subtotal: 0, hasIssues: false }
+  const items = rows.flatMap((r) => (r.item ? [r.item] : []))
+  const avail = items.length ? await getAvailability(items.map((i) => i.sku)) : new Map<string, number>()
   const lines: CartLine[] = []
   for (const it of items.sort((a, b) => a.addedAt - b.addedAt)) {
     const hit = findVariant(it.sku)
@@ -90,7 +100,7 @@ export async function getCart(owner: CartOwner): Promise<CartView> {
     })
   }
   return {
-    cartId: cart.id,
+    cartId,
     lines,
     itemCount: lines.reduce((n, l) => n + l.qty, 0),
     subtotal: lines.reduce((n, l) => n + l.lineTotal, 0),
@@ -99,11 +109,7 @@ export async function getCart(owner: CartOwner): Promise<CartView> {
 }
 
 export async function cartCount(owner: CartOwner) {
-  const cartMatch = owner.userId
-    ? eq(carts.userId, owner.userId)
-    : owner.guestCartId
-      ? and(eq(carts.id, owner.guestCartId), isNull(carts.userId))
-      : undefined
+  const cartMatch = ownedCart(owner)
   if (!cartMatch) return 0
   const row = await db
     .select({ qty: sql<number>`coalesce(sum(${cartItems.qty}), 0)` })

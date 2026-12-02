@@ -26,6 +26,7 @@ export interface Viewer extends ViewerState {
 const inBrowser = typeof window !== "undefined"
 let current: ViewerState | null = null
 let checkedAt = 0
+let localEdits = 0
 const listeners = new Set<() => void>()
 
 function publish(next: ViewerState) {
@@ -52,22 +53,27 @@ export async function loadViewer(): Promise<ViewerState> {
 }
 
 export function forgetUser() {
+  localEdits++
   if (current) publish({ ...current, user: null })
 }
 
 async function refresh() {
+  const startedAt = localEdits
   try {
-    publish(await fetchViewer())
+    const fresh = await fetchViewer()
+    if (localEdits === startedAt) publish(fresh)
   } catch {
     /* keep what we have */
   }
 }
 
 function adjustCart(delta: number) {
+  localEdits++
   if (current) publish({ ...current, cartCount: Math.max(0, current.cartCount + delta) })
 }
 
 function setCartCount(n: number) {
+  localEdits++
   if (current) publish({ ...current, cartCount: Math.max(0, n) })
 }
 

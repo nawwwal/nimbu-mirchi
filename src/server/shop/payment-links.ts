@@ -112,12 +112,16 @@ async function ownedRow(userId: string, id: string) {
 
 /** Expire stale links and advance order statuses so their events exist. Run before serving events. */
 export async function syncAccount(userId: string) {
-  const stale = await db
-    .select()
-    .from(paymentLinks)
-    .where(and(eq(paymentLinks.userId, userId), eq(paymentLinks.status, "open"), lte(paymentLinks.expiresAt, Date.now())))
-    .all()
-  await Promise.all([...stale.map((r) => transition(r, "expired")), syncAccountOrders(userId)])
+  const [stale] = await Promise.all([
+    db
+      .select()
+      .from(paymentLinks)
+      .where(and(eq(paymentLinks.userId, userId), eq(paymentLinks.status, "open"), lte(paymentLinks.expiresAt, Date.now())))
+      .all(),
+    syncAccountOrders(userId),
+  ])
+  await Promise.all(stale.map((r) => transition(r, "expired")))
+  return stale.length > 0
 }
 
 /* ------------------------------ Creating ------------------------------ */
@@ -223,15 +227,16 @@ export async function getPaymentLinkByTask(userId: string, taskId: string) {
 }
 
 export async function listPaymentLinks(userId: string, opts: { status?: PaymentLinkStatus[]; limit?: number } = {}) {
-  await syncAccount(userId)
-  const rows = await db
-    .select()
-    .from(paymentLinks)
-    .where(and(eq(paymentLinks.userId, userId), opts.status?.length ? inArray(paymentLinks.status, opts.status) : undefined))
-    .orderBy(desc(paymentLinks.createdAt))
-    .limit(Math.min(opts.limit ?? 20, 100))
-    .all()
-  return rows.map(toPaymentLinkView)
+  const read = () =>
+    db
+      .select()
+      .from(paymentLinks)
+      .where(and(eq(paymentLinks.userId, userId), opts.status?.length ? inArray(paymentLinks.status, opts.status) : undefined))
+      .orderBy(desc(paymentLinks.createdAt))
+      .limit(Math.min(opts.limit ?? 20, 100))
+      .all()
+  const [expired, rows] = await Promise.all([syncAccount(userId), read()])
+  return (expired ? await read() : rows).map(toPaymentLinkView)
 }
 
 /**
