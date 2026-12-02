@@ -25,6 +25,7 @@ export interface Viewer extends ViewerState {
 
 const inBrowser = typeof window !== "undefined"
 let current: ViewerState | null = null
+let checkedAt = 0
 const listeners = new Set<() => void>()
 
 function publish(next: ViewerState) {
@@ -34,16 +35,24 @@ function publish(next: ViewerState) {
 
 async function fetchViewer(): Promise<ViewerState> {
   const v = await getViewer()
+  checkedAt = Date.now()
   return { user: v.user, cartCount: v.cartCount }
 }
 
-/** On the server, read per request. In the browser, read once and kept current by refresh() and the cart actions, so navigating never waits on it. */
+/** On the server, read per request. In the browser, navigation uses the kept copy and rechecks it in the background once it is 30s old. */
 export async function loadViewer(): Promise<ViewerState> {
   if (!inBrowser) return fetchViewer()
-  if (current) return current
+  if (current) {
+    if (Date.now() - checkedAt > 30_000) void refresh()
+    return current
+  }
   const fresh = await fetchViewer()
   publish(fresh)
   return fresh
+}
+
+export function forgetUser() {
+  if (current) publish({ ...current, user: null })
 }
 
 async function refresh() {
