@@ -18,7 +18,7 @@ export const Route = createFileRoute("/account/")({
 })
 
 function greeting() {
-  const h = new Date().getHours()
+  const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()))
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
 }
 

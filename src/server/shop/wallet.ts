@@ -1,4 +1,4 @@
-import { desc, eq, inArray, sql } from "drizzle-orm"
+import { desc, eq, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { orders, walletTransactions, wallets } from "@/db/schema"
 import { newId, ShopError } from "./errors"
@@ -26,39 +26,30 @@ export async function ensureWallet(userId: string) {
 }
 
 export async function getWallet(userId: string, limit = 50) {
-  const w = await ensureWallet(userId)
-  const rows = await db
-    .select()
-    .from(walletTransactions)
-    .where(eq(walletTransactions.userId, userId))
-    .orderBy(desc(walletTransactions.createdAt))
-    .limit(Math.min(limit, 200))
-    .all()
-  const orderIds = [...new Set(rows.map((r) => r.orderId).filter((x): x is string => !!x))]
-  const numbers = new Map(
-    orderIds.length
-      ? (
-          await db
-            .select({ id: orders.id, number: orders.number })
-            .from(orders)
-            .where(inArray(orders.id, orderIds))
-            .all()
-        ).map((o) => [o.id, o.number])
-      : []
-  )
+  const [w, rows] = await Promise.all([
+    db.select({ balance: wallets.balance }).from(wallets).where(eq(wallets.userId, userId)).get(),
+    db
+      .select({ t: walletTransactions, orderNumber: orders.number })
+      .from(walletTransactions)
+      .leftJoin(orders, eq(orders.id, walletTransactions.orderId))
+      .where(eq(walletTransactions.userId, userId))
+      .orderBy(desc(walletTransactions.createdAt))
+      .limit(Math.min(limit, 200))
+      .all(),
+  ])
   return {
-    balance: w.balance,
+    balance: w?.balance ?? 0,
     topupMin: TOPUP_MIN,
     topupMax: TOPUP_MAX,
     transactions: rows.map(
-      (t): WalletTransactionView => ({
+      ({ t, orderNumber }): WalletTransactionView => ({
         id: t.id,
         type: t.type as WalletTransactionView["type"],
         amount: t.amount,
         balanceAfter: t.balanceAfter,
         description: t.description,
         clientName: t.clientName,
-        orderNumber: t.orderId ? (numbers.get(t.orderId) ?? null) : null,
+        orderNumber,
         createdAt: new Date(t.createdAt).toISOString(),
       })
     ),
