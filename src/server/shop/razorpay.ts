@@ -49,6 +49,7 @@ async function call<T>(k: RazorpayKeys, method: "GET" | "POST", path: string, bo
     throw new ShopError("payment_declined", "We couldn't reach the payment gateway. Please try again in a minute.")
   }
   const data = (await res.json().catch(() => ({}))) as T & { error?: { description?: string } }
+  if (res.status === 401) throw new ShopError("payment_declined", "Razorpay didn't accept the store's test keys, so nothing was charged. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.")
   if (!res.ok) throw new ShopError("payment_declined", data.error?.description || "The payment gateway refused the request.")
   return data
 }

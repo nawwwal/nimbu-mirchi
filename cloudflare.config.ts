@@ -16,6 +16,9 @@ export default defineConfig({
         id: "0bd336f3-0a64-4b37-a800-f06fa6edff4f",
       }),
       OAUTH_KV: bindings.kv({ id: "884f222c263849cdba9bfc2ea041818d" }),
+      RAZORPAY_KEY_ID: bindings.secret(),
+      RAZORPAY_KEY_SECRET: bindings.secret(),
+      VISITS_KEY: bindings.secret(),
     },
   },
 })

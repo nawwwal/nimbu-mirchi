@@ -54,12 +54,17 @@ payment processor of its own and keeps no card list.
 | Owner pays an agent's payment request | Orders API + Standard Checkout | `/pay/<id>` |
 | Cancel a paid order, or undo a payment the store couldn't use | Refunds API (normal speed) | server |
 
-Set the Worker's test keys (from the Razorpay Dashboard in Test Mode):
+Set the test keys (from the Razorpay Dashboard in Test Mode) with:
 
 ```bash
-cf workers secrets update RAZORPAY_KEY_ID --worker nimbu-mirchi --type secret_text --text rzp_test_xxxxxxxx
-cf workers secrets update RAZORPAY_KEY_SECRET --worker nimbu-mirchi --type secret_text --text xxxxxxxxxxxxxxxx
+./scripts/set-razorpay-test-keys.sh
 ```
+
+It asks for the Key Id and Key Secret without showing them, refuses anything
+that isn't an `rzp_test_` key, writes them to `.dev.vars` for localhost and
+sets them as secrets on the live Worker. Add `--local-only` to skip the Worker.
+Both are declared in `cloudflare.config.ts`, so `cf deploy` refuses to run
+until they are set on the Worker.
 
 Only keys starting with `rzp_test_` are accepted. Until both are set, the
 payment tabs say "Card and UPI payments are off: Razorpay test keys are not
