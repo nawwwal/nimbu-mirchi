@@ -10,6 +10,7 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
+    placement: { mode: "smart" },
     env: {
       DB: bindings.d1({
         name: "nimbu-mirchi-db",
