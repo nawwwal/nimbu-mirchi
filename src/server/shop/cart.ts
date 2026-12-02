@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq, inArray, isNull, sql } from "drizzle-orm"
 import { db } from "@/db"
 import { cartItems, carts } from "@/db/schema"
 import { findVariant } from "@/data/catalog"
@@ -99,10 +99,19 @@ export async function getCart(owner: CartOwner): Promise<CartView> {
 }
 
 export async function cartCount(owner: CartOwner) {
-  const cart = await findCart(owner)
-  if (!cart) return 0
-  const items = await db.select().from(cartItems).where(eq(cartItems.cartId, cart.id)).all()
-  return items.reduce((n, i) => n + i.qty, 0)
+  const cartMatch = owner.userId
+    ? eq(carts.userId, owner.userId)
+    : owner.guestCartId
+      ? and(eq(carts.id, owner.guestCartId), isNull(carts.userId))
+      : undefined
+  if (!cartMatch) return 0
+  const row = await db
+    .select({ qty: sql<number>`coalesce(sum(${cartItems.qty}), 0)` })
+    .from(carts)
+    .innerJoin(cartItems, eq(cartItems.cartId, carts.id))
+    .where(cartMatch)
+    .get()
+  return row?.qty ?? 0
 }
 
 async function assertSku(sku: string) {

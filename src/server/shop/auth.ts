@@ -1,3 +1,4 @@
+import { waitUntil } from "cloudflare:workers"
 import { and, eq, gt, ne } from "drizzle-orm"
 import QRCode from "qrcode"
 import { db } from "@/db"
@@ -257,17 +258,16 @@ export async function getSessionUserByToken(token: string | undefined | null) {
   if (!token) return null
   const sid = await sha256Hex(token)
   const now = Date.now()
-  const s = await db
-    .select()
+  const row = await db
+    .select({ user: users, lastSeenAt: sessions.lastSeenAt, twoFactorPending: sessions.twoFactorPending })
     .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, sid), gt(sessions.expiresAt, now)))
     .get()
-  if (!s || s.twoFactorPending) return null
-  const u = await db.select().from(users).where(eq(users.id, s.userId)).get()
-  if (!u) return null
-  if (now - s.lastSeenAt > 5 * 60_000)
-    await db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, sid))
-  return toSessionUser(u)
+  if (!row || row.twoFactorPending) return null
+  if (now - row.lastSeenAt > 5 * 60_000)
+    waitUntil(db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, sid)).then(() => undefined))
+  return toSessionUser(row.user)
 }
 
 /* ------------------------------------------------------------------ */

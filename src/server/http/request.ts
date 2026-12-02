@@ -28,8 +28,15 @@ export function getClientMeta(request: Request) {
 }
 
 /** The signed-in user from the `pb_session` cookie, or null. (For the OAuth consent screen etc.) */
+const sessionUsers = new WeakMap<Request, Promise<SessionUser | null>>()
+
 export async function getSessionUser(request: Request): Promise<SessionUser | null> {
-  const user = await getSessionUserByToken(getSessionToken(request))
+  let pending = sessionUsers.get(request)
+  if (!pending) {
+    pending = getSessionUserByToken(getSessionToken(request))
+    sessionUsers.set(request, pending)
+  }
+  const user = await pending
   if (user) noteAuthed({ user, actor: { userId: user.id, via: "web" }, method: "session" }, false)
   return user
 }

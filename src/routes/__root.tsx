@@ -8,6 +8,7 @@ import { ToastProvider } from "@/components/ui/toast"
 import { Container } from "@/components/ui/container"
 import { buttonClass } from "@/components/ui/button"
 import { WebMcpTools } from "@/webmcp/WebMcpTools"
+import { RouteProgress } from "@/components/layout/route-progress"
 
 export const Route = createRootRoute({
   head: () => ({
@@ -63,6 +64,7 @@ function RootLayout() {
         >
           Skip to content
         </a>
+        <RouteProgress />
         <AnnouncementBar />
         <Header />
         <main id="main" className="min-h-[60svh]">
