@@ -3,7 +3,7 @@ import { requireWebUser } from "../http/fn"
 import { summarize, tracked } from "../shop/activity"
 import { z } from "zod"
 import { topUpInput } from "../shop/schemas"
-import { createRazorpayOrder } from "../shop/razorpay"
+import { createRazorpayOrder, razorpayPrefill } from "../shop/razorpay"
 import * as wallet from "../shop/wallet"
 
 export const getWallet = createServerFn({ method: "GET" }).handler(async () => {
@@ -16,7 +16,7 @@ export const startTopUp = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { user } = await requireWebUser()
     const order = await createRazorpayOrder(data.amount, `nm-topup-${Date.now()}`, { customer: user.email, purpose: "wallet top-up" })
-    return { ...order, name: user.name, email: user.email }
+    return { ...order, ...(await razorpayPrefill(user)) }
   })
 
 /** amount in paise (₹100 to ₹50,000), paid through Razorpay. */

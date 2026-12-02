@@ -29,7 +29,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => open && onClose()}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="dialog-title"
       className={cn(

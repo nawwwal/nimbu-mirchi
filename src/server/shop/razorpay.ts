@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers"
 import { db } from "@/db"
 import { razorpayPayments } from "@/db/schema"
+import { listAddresses } from "./account"
 import { ShopError } from "./errors"
 
 const API = "https://api.razorpay.com/v1"
@@ -63,6 +64,11 @@ export async function createRazorpayOrder(amount: number, receipt: string, notes
     notes,
   })
   return { keyId: k.keyId, orderId: order.id, amount: order.amount, currency: order.currency }
+}
+
+export async function razorpayPrefill(user: { id: string; name: string; email: string }) {
+  const phone = (await listAddresses(user.id)).find((a) => a.phone)?.phone
+  return { name: user.name, email: user.email, contact: phone ? `+91${phone}` : "" }
 }
 
 export interface RazorpayProof {

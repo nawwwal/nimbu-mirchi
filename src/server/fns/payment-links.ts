@@ -4,7 +4,7 @@ import { requireWebUser } from "../http/fn"
 import { formatMoney } from "../shop/money"
 import { tracked } from "../shop/activity"
 import * as links from "../shop/payment-links"
-import { createRazorpayOrder } from "../shop/razorpay"
+import { createRazorpayOrder, razorpayPrefill } from "../shop/razorpay"
 import { getWallet } from "../shop/wallet"
 import { ShopError } from "../shop/errors"
 import { paymentInput } from "../shop/schemas"
@@ -34,7 +34,7 @@ export const startPaymentRequest = createServerFn({ method: "POST" })
     const link = await links.getPaymentLink(user.id, data.id)
     if (link.status !== "open") throw new ShopError("conflict", "This payment request is no longer waiting for payment.")
     const order = await createRazorpayOrder(link.total, `nm-link-${Date.now()}`, { customer: user.email, paymentLink: link.id })
-    return { ...order, name: user.name, email: user.email }
+    return { ...order, ...(await razorpayPrefill(user)) }
   })
 
 export const payPaymentRequest = createServerFn({ method: "POST" })

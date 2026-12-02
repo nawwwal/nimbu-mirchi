@@ -105,7 +105,7 @@ function TopUp({ open, onClose, min, max, online, onDone }: { open: boolean; onC
   const [custom, setCustom] = useState("")
   const [amountError, setAmountError] = useState<string>()
   const [error, setError] = useState<string>()
-  const [pending, setPending] = useState(false)
+  const [step, setStep] = useState<"opening" | "paying" | "adding" | null>(null)
 
   async function submit() {
     setError(undefined)
@@ -115,23 +115,25 @@ function TopUp({ open, onClose, min, max, online, onDone }: { open: boolean; onC
       setAmountError(`Enter an amount between ${formatPrice(min)} and ${formatPrice(max)}.`)
       return
     }
-    setPending(true)
+    setStep("opening")
     let razorpay: Awaited<ReturnType<typeof openRazorpay>>
     try {
       const [started] = await Promise.all([startTopUp({ data: { amount } }), loadRazorpay()])
+      setStep("paying")
       razorpay = await openRazorpay(started, "Wallet top-up", setError)
     } catch (e) {
       setError(e instanceof PaymentCancelled ? e.message : errMsg(e, "We couldn't start the payment. Please try again."))
-      setPending(false)
+      setStep(null)
       return
     }
+    setStep("adding")
     try {
       await topUpWallet({ data: { amount, razorpay } })
       await onDone(amount)
     } catch (e) {
       setError(errMsg(e, "Your payment went through but we couldn't add the funds. It will be refunded automatically."))
     }
-    setPending(false)
+    setStep(null)
   }
 
   const chipClass = (on: boolean) =>
@@ -141,7 +143,7 @@ function TopUp({ open, onClose, min, max, online, onDone }: { open: boolean; onC
     )
 
   return (
-    <Dialog open={open} onClose={onClose} title="Add funds" description="Pay through Razorpay with UPI, a card or netbanking. Funds are available straight away.">
+    <Dialog open={open && step !== "paying"} onClose={onClose} title="Add funds" description="Pay through Razorpay with UPI, a card or netbanking. Funds are available straight away.">
       <div className="space-y-5">
         <FormError>{error}</FormError>
         <fieldset>
@@ -162,9 +164,9 @@ function TopUp({ open, onClose, min, max, online, onDone }: { open: boolean; onC
           </div>
         )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button disabled={pending || !online.enabled} onClick={submit}>
-            {pending ? "Waiting for payment…" : `Add ${chip === "custom" ? (rupeesToPaise(custom) && !Number.isNaN(rupeesToPaise(custom)) ? formatPrice(rupeesToPaise(custom)!) : "funds") : formatPrice(chip)}`}
+          <Button variant="ghost" disabled={step === "adding"} onClick={onClose}>Cancel</Button>
+          <Button disabled={!!step || !online.enabled} onClick={submit}>
+            {step === "opening" ? "Opening Razorpay…" : step === "adding" ? "Adding funds…" : `Add ${chip === "custom" ? (rupeesToPaise(custom) && !Number.isNaN(rupeesToPaise(custom)) ? formatPrice(rupeesToPaise(custom)!) : "funds") : formatPrice(chip)}`}
           </Button>
         </div>
       </div>

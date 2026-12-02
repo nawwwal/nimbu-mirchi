@@ -5,7 +5,7 @@ import { summarize, tracked } from "../shop/activity"
 import * as checkout from "../shop/checkout"
 import { checkoutInput, shippingMethodInput } from "../shop/schemas"
 import { ShopError } from "../shop/errors"
-import { createRazorpayOrder, razorpayStatus, RAZORPAY_OFF } from "../shop/razorpay"
+import { createRazorpayOrder, razorpayPrefill, razorpayStatus, RAZORPAY_OFF } from "../shop/razorpay"
 
 /** Itemised quote with every shipping option. Pass `shippingMethod` to also get `selected`. */
 export const getQuote = createServerFn({ method: "POST" })
@@ -37,5 +37,5 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
     if (quote.hasIssues) throw new ShopError("out_of_stock", "An item in your bag is no longer available in the quantity you chose.")
     const total = quote.selected!.total
     const order = await createRazorpayOrder(total, `nm-${Date.now()}`, { customer: user.email, items: String(quote.itemCount) })
-    return { ...order, name: user.name, email: user.email }
+    return { ...order, ...(await razorpayPrefill(user)) }
   })

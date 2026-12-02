@@ -48,6 +48,7 @@ interface Started {
   currency: string
   name: string
   email: string
+  contact: string
 }
 
 export function openRazorpay(started: Started, description: string, onFailedAttempt: (message: string) => void) {
@@ -64,7 +65,7 @@ export function openRazorpay(started: Started, description: string, onFailedAtte
       currency: started.currency,
       name: "Nimbu Mirchi",
       description,
-      prefill: { name: started.name, email: started.email },
+      prefill: { name: started.name, email: started.email, contact: started.contact || undefined },
       theme: { color: accent || undefined },
       modal: { ondismiss: () => reject(new PaymentCancelled("Payment cancelled. Nothing was charged.")) },
       handler: (res: RazorpayResponse) =>
