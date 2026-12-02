@@ -7,13 +7,22 @@ if [ -s "$HOME/.nvm/nvm.sh" ]; then
   nvm use >/dev/null
 fi
 
-read -rsp "Razorpay test Key Id (rzp_test_…): " KEY_ID; echo
-read -rsp "Razorpay test Key Secret: " KEY_SECRET; echo
+echo "Typing is hidden. Paste each value once, then press Enter."
+read -rsp "Razorpay test Key Id (rzp_test_…): " KEY_ID; echo " (${#KEY_ID} characters)"
+read -rsp "Razorpay test Key Secret: " KEY_SECRET; echo " (${#KEY_SECRET} characters)"
 
 case "$KEY_ID" in
   rzp_test_*) ;;
   *) echo "That Key Id doesn't start with rzp_test_. Only test keys go in this store." >&2; exit 1 ;;
 esac
+if [ "${KEY_ID#rzp_test_*rzp_}" != "$KEY_ID" ]; then
+  echo "That Key Id has rzp_ in it twice, so it was probably pasted twice. Paste it once." >&2
+  exit 1
+fi
+if ! printf '%s' "$KEY_ID" | grep -Eq '^rzp_test_[A-Za-z0-9]+$'; then
+  echo "That Key Id has characters a Razorpay key doesn't have." >&2
+  exit 1
+fi
 if [ -z "$KEY_SECRET" ]; then
   echo "The Key Secret is empty." >&2
   exit 1
