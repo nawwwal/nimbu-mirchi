@@ -7,11 +7,6 @@ import { refundRequestInput } from "../shop/schemas"
 
 const numberInput = z.object({ number: z.string().min(1).max(20) })
 
-export const listOrders = createServerFn({ method: "GET" }).handler(async () => {
-  const { user } = await requireWebUser()
-  return orders.listOrders(user.id)
-})
-
 export const getOrder = createServerFn({ method: "GET" })
   .inputValidator(numberInput)
   .handler(async ({ data }) => {

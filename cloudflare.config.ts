@@ -10,7 +10,7 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    placement: { mode: "smart" },
+    placement: { region: "aws:ap-northeast-1" },
     env: {
       DB: bindings.d1({
         name: "nimbu-mirchi-db",

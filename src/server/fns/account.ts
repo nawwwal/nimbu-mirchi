@@ -4,9 +4,24 @@ import { requireWebUser } from "../http/fn"
 import * as account from "../shop/account"
 import { latestAppByActor } from "../shop/activity"
 import * as agents from "../shop/agents"
+import * as orders from "../shop/orders"
+import * as links from "../shop/payment-links"
+import * as wallet from "../shop/wallet"
 import { addressInput, agentLimitsInput } from "../shop/schemas"
 
 const idInput = z.object({ id: z.string().min(1) })
+
+export const getOverview = createServerFn({ method: "GET" }).handler(async () => {
+  const { user } = await requireWebUser()
+  const [recent, w, requests] = await Promise.all([orders.listOrders(user.id), wallet.getWallet(user.id), links.listPaymentLinks(user.id, { limit: 20 })])
+  return { orders: recent, balance: w.balance, requests: requests.filter((r) => r.status === "open") }
+})
+
+export const getOrdersPage = createServerFn({ method: "GET" }).handler(async () => {
+  const { user } = await requireWebUser()
+  const [recent, requests] = await Promise.all([orders.listOrders(user.id), links.listPaymentLinks(user.id, { limit: 20 })])
+  return { orders: recent, requests }
+})
 
 export const listAddresses = createServerFn({ method: "GET" }).handler(async () => {
   const { user } = await requireWebUser()

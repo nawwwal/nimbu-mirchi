@@ -1,15 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { listOrders } from "@/server/fns/orders"
-import { listPaymentRequests } from "@/server/fns/payment-links"
+import { getOrdersPage } from "@/server/fns/account"
 import { buttonClass } from "@/components/ui/button"
 import { AccountHeading, Empty, OrderRow, PaymentRequestRow, SubHeading } from "@/components/account/parts"
 import { pageHead } from "@/components/seo"
 
 export const Route = createFileRoute("/account/orders")({
-  loader: async () => {
-    const [orders, requests] = await Promise.all([listOrders(), listPaymentRequests()])
-    return { orders, requests }
-  },
+  loader: () => getOrdersPage(),
   head: () => pageHead({ title: "Your orders", description: "Track, cancel or return your Nimbu Mirchi orders." }),
   component: Orders,
 })

@@ -72,7 +72,3 @@ export const declinePaymentRequest = createServerFn({ method: "POST" })
     )
   })
 
-export const listPaymentRequests = createServerFn({ method: "GET" }).handler(async () => {
-  const { user } = await requireWebUser()
-  return links.listPaymentLinks(user.id, { limit: 20 })
-})
